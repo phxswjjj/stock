@@ -1,15 +1,17 @@
 import { QueryModule } from './query/query.module';
-import { Inject, InjectionToken, NgModule } from '@angular/core';
+import { Inject, InjectionToken, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { MenubarModule } from 'primeng/menubar';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '@primeuix/themes/aura';
 
 import { AppComponent } from './app.component';
 import { NavComponent } from './share/nav/nav.component';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { CalculatorModule } from './calculator/calculator.module';
-import { environment } from 'src/environments/environment';
+import { environment } from '../environments/environment';
 import { Page404Component } from './share/error/page404/page404.component';
 
 export const EnvironmentToken = new InjectionToken('ENVIRONMENT');
@@ -31,7 +33,11 @@ declare let gtag: Function;
     CalculatorModule,
     AppRoutingModule,
   ],
-  providers: [{ provide: EnvironmentToken, useValue: environment }],
+  providers: [
+    provideZoneChangeDetection(),
+    providePrimeNG({ theme: { preset: Aura } }),
+    { provide: EnvironmentToken, useValue: environment }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Portfolio } from '../portfolio';
 
 @Component({
+  standalone: false,
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']

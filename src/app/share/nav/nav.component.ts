@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
 import { Route, Router } from '@angular/router';
 
 @Component({
+  standalone: false,
   selector: 'app-nav',
   templateUrl: './nav.component.html',
   styleUrls: ['./nav.component.css']
@@ -24,14 +25,12 @@ export class NavComponent implements OnInit {
   }
 
   generateMenuItem(route: Route, prefixPath: string = ''): MenuItem | null {
-    //https://stackoverflow.com/questions/67572355/webpack-5-angular-polyfill-for-node-js-crypto-js/67808287#67808287
-    var path = require('path');
     if (!route.path)
       return null;
     else if (!route.data || !route.data['display'])
       return null;
 
-    const fullPath = path.join(prefixPath, route.path!);
+    const fullPath = [prefixPath, route.path].filter(Boolean).join('/');
     const item: MenuItem = {
       label: route.data['display'],
       icon: 'pi pi-fw',

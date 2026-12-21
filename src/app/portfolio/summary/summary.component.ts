@@ -2,6 +2,7 @@ import { ETFItem, Item, TWSEItem, ItemType } from './item';
 import { Component, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'app-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.css']

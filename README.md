@@ -1,6 +1,12 @@
 # Stock
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.3.7.
+Angular 21 application using Node.js 24 and Yarn Classic.
+
+## Setup
+
+Select Node.js 24 using the version in `.nvmrc`, then run `yarn install --frozen-lockfile`.
+Use `yarn start` for development and `yarn build` for a production build.
+Run `yarn test --watch=false --browsers=ChromeHeadless` to execute the unit tests.
 
 ## Development server
 
