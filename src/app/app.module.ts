@@ -1,6 +1,7 @@
 import { QueryModule } from './query/query.module';
 import { Inject, InjectionToken, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { provideHttpClient } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { MenubarModule } from 'primeng/menubar';
@@ -34,6 +35,7 @@ declare let gtag: Function;
     AppRoutingModule,
   ],
   providers: [
+    provideHttpClient(),
     provideZoneChangeDetection(),
     providePrimeNG({ theme: { preset: Aura } }),
     { provide: EnvironmentToken, useValue: environment }

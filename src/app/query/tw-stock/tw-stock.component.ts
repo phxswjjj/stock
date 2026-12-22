@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { catchError, map, of } from 'rxjs';
+import { MarketQuoteService } from '../market-quote.service';
 
 @Component({
   standalone: false,
@@ -6,11 +8,17 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './tw-stock.component.html',
   styleUrls: ['./tw-stock.component.css']
 })
-export class TwStockComponent implements OnInit {
+export class TwStockComponent {
+  private readonly quotes = inject(MarketQuoteService);
+  private readonly pageSize = 100;
+  visibleCount = this.pageSize;
 
-  constructor() { }
+  readonly state$ = this.quotes.getQuotes().pipe(
+    map(quotes => ({ quotes, error: false })),
+    catchError(() => of({ quotes: [], error: true }))
+  );
 
-  ngOnInit(): void {
+  loadMore(): void {
+    this.visibleCount += this.pageSize;
   }
-
 }

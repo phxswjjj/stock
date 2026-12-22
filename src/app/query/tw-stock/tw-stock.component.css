@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 1rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid #777;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.up {
+  color: #e53935;
+}
+
+.down {
+  color: #25864d;
+}
+
+.load-more {
+  display: block;
+  margin: 1rem auto;
+  padding: 0.6rem 1.5rem;
+  cursor: pointer;
+}
