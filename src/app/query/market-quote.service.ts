@@ -51,8 +51,8 @@ export class MarketQuoteService {
 
   getQuotes(): Observable<MarketQuote[]> {
     return forkJoin({
-      tpex: this.http.get<TpexRow[]>('assets/market/TPEX.json'),
-      twse: this.http.get<TwseRow[]>('assets/market/TWSE.json')
+      tpex: this.http.get<TpexRow[]>('data/TPEX.json'),
+      twse: this.http.get<TwseRow[]>('data/TWSE.json')
     }).pipe(map(({ tpex, twse }) => [
       ...tpex.map(row => createQuote(
         row.SecuritiesCompanyCode, row.CompanyName, 'TPEX', row.Close, row.Change

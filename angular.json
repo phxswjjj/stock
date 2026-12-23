@@ -31,7 +31,7 @@
               {
                 "glob": "{TPEX,TWSE}.json",
                 "input": "data",
-                "output": "assets/market"
+                "output": "data"
               }
             ],
             "styles": [
@@ -101,7 +101,7 @@
               {
                 "glob": "{TPEX,TWSE}.json",
                 "input": "data",
-                "output": "assets/market"
+                "output": "data"
               }
             ],
             "styles": [

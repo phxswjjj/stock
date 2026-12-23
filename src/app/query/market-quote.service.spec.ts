@@ -30,11 +30,11 @@ describe('MarketQuoteService', () => {
       expect(quotes[2].change).toBeNull();
     });
 
-    http.expectOne('assets/market/TPEX.json').flush([
+    http.expectOne('data/TPEX.json').flush([
       { SecuritiesCompanyCode: '0050', CompanyName: '測試', Close: '9.68', Change: '-0.21 ' },
       { SecuritiesCompanyCode: '9999', CompanyName: '無成交', Close: ' ---', Change: '---' }
     ]);
-    http.expectOne('assets/market/TWSE.json').flush([
+    http.expectOne('data/TWSE.json').flush([
       { Code: '2330', Name: '台積電', ClosingPrice: '100', Change: '2' }
     ]);
   });

@@ -82,14 +82,10 @@ jobs:
       - name: Build Angular
         run: yarn build --configuration production --base-href /stock/
 
-      - name: Include market data
+      - name: Verify built market data
         run: |
-          mkdir -p dist/stock/data
-          cp data/*.json dist/stock/data/
           cmp data/TWSE.json dist/stock/data/TWSE.json
           cmp data/TPEX.json dist/stock/data/TPEX.json
-          cmp data/TWSE.json dist/stock/assets/market/TWSE.json
-          cmp data/TPEX.json dist/stock/assets/market/TPEX.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
