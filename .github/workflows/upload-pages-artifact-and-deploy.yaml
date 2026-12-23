@@ -1,10 +1,14 @@
-name: Build and Deploy Pages with Prices
+name: Build and Deploy Pages
 
 on:
-  schedule:
-    # 台灣時間週一至週五 14:40
-    - cron: "40 6 * * 1-5"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      market-artifact:
+        description: Market data artifact from the calling workflow
+        type: string
+        required: false
+        default: ""
   push:
     branches: ["master"]
     paths-ignore:
@@ -15,19 +19,20 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: master
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -39,14 +44,31 @@ jobs:
           npm install --global yarn@1.22.22
           yarn install --frozen-lockfile
 
-      - name: Update TWSE and TPEX data
+      - name: Download scheduled market data
+        if: ${{ inputs.market-artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.market-artifact }}
+          path: data
+
+      - name: Restore last published market data
+        if: ${{ inputs.market-artifact == '' }}
         run: |
-          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
-            "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" \
-            -o data/TWSE.json
-          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
-            "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes" \
-            -o data/TPEX.json
+          base="https://${{ github.repository_owner }}.github.io/stock/data"
+          tmp="$(mktemp -d)"
+          twse=$(curl -sSL --retry 3 -o "$tmp/TWSE.json" -w '%{http_code}' "$base/TWSE.json")
+          tpex=$(curl -sSL --retry 3 -o "$tmp/TPEX.json" -w '%{http_code}' "$base/TPEX.json")
+          if [[ "$twse" == 200 && "$tpex" == 200 ]]; then
+            cp "$tmp/TWSE.json" "$tmp/TPEX.json" data/
+          elif [[ "$twse" == 404 && "$tpex" == 404 ]]; then
+            echo "No published data yet; using repository data."
+          else
+            echo "Could not restore published data (TWSE: $twse, TPEX: $tpex)." >&2
+            exit 1
+          fi
+
+      - name: Validate market data
+        run: |
           jq -e 'type == "array" and length > 0' data/TWSE.json > /dev/null
           jq -e 'type == "array" and length > 0' data/TPEX.json > /dev/null
 

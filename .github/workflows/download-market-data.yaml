@@ -1,0 +1,42 @@
+name: Download Market Data
+
+on:
+  schedule:
+    # 台灣時間週一至週五 14:40
+    - cron: "40 6 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download TWSE and TPEX data
+        run: |
+          mkdir -p data
+          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
+            "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" \
+            -o data/TWSE.json
+          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
+            "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes" \
+            -o data/TPEX.json
+          jq -e 'type == "array" and length > 0' data/TWSE.json > /dev/null
+          jq -e 'type == "array" and length > 0' data/TPEX.json > /dev/null
+
+      - name: Upload market data
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-data
+          path: data/*.json
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: download
+    uses: ./.github/workflows/upload-pages-artifact-and-deploy.yaml
+    with:
+      market-artifact: market-data
