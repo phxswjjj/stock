@@ -1,0 +1,68 @@
+name: Build and Deploy Pages with Prices
+
+on:
+  schedule:
+    # 台灣時間週一至週五 14:40
+    - cron: "40 6 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: ["master"]
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          npm install --global yarn@1.22.22
+          yarn install --frozen-lockfile
+
+      - name: Update TWSE and TPEX data
+        run: |
+          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
+            "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" \
+            -o data/TWSE.json
+          curl -fsSL --retry 3 -H "User-Agent: Mozilla/5.0" \
+            "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes" \
+            -o data/TPEX.json
+          jq -e 'type == "array" and length > 0' data/TWSE.json > /dev/null
+          jq -e 'type == "array" and length > 0' data/TPEX.json > /dev/null
+
+      - name: Build Angular
+        run: yarn build --configuration production --base-href /stock/
+
+      - name: Include market data
+        run: |
+          mkdir -p dist/stock/data
+          cp data/*.json dist/stock/data/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/stock
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
