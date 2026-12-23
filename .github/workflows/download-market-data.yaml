@@ -37,6 +37,6 @@ jobs:
 
   deploy:
     needs: download
-    uses: ./.github/workflows/upload-pages-artifact-and-deploy.yaml
+    uses: ./.github/workflows/upload-pages-artifact.yaml
     with:
       market-artifact: market-data
