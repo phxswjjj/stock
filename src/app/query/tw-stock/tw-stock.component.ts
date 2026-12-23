@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { catchError, map, of } from 'rxjs';
 import { MarketQuoteService } from '../market-quote.service';
+import { isNonStock } from '../stock-type';
 
 @Component({
   standalone: false,
@@ -9,6 +10,7 @@ import { MarketQuoteService } from '../market-quote.service';
   styleUrls: ['./tw-stock.component.css']
 })
 export class TwStockComponent {
+  readonly isNonStock = isNonStock;
   private readonly quotes = inject(MarketQuoteService);
   private readonly pageSize = 100;
   visibleCount = this.pageSize;

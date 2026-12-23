@@ -17,8 +17,8 @@ describe('TwStockComponent', () => {
         provide: MarketQuoteService,
         useValue: {
           getQuotes: () => of(Array.from({ length: 250 }, (_, index) => ({
-            code: String(index), name: '測試', market: 'TWSE',
-            price: 10, change: 1, changePercent: 1 / 9
+            code: index === 0 ? '00400A' : String(2330 + index), name: '測試', market: 'TWSE',
+            price: 10, change: index === 0 ? 1 : -1, changePercent: index === 0 ? 1 / 9 : -1 / 11
           })))
         }
       }]
@@ -35,7 +35,15 @@ describe('TwStockComponent', () => {
   });
 
   it('should display the first 100 quotes', () => {
-    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(100);
+    expect(fixture.nativeElement.querySelectorAll('.quote').length).toBe(100);
+  });
+
+  it('marks non-stock codes and shows gains and losses in the corresponding colors', () => {
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('.quote');
+    expect(rows[0].querySelector('.code.non-stock')?.textContent?.trim()).toBe('00400A');
+    expect(rows[1].querySelector('.code.non-stock')).toBeNull();
+    expect(rows[0].querySelectorAll('.up').length).toBe(2);
+    expect(rows[1].querySelectorAll('.down').length).toBe(2);
   });
 
   it('should load 100 more quotes at a time until all are displayed', () => {
@@ -43,11 +51,11 @@ describe('TwStockComponent', () => {
     const button = host.querySelector<HTMLButtonElement>('button')!;
     button.click();
     fixture.detectChanges();
-    expect(host.querySelectorAll('tbody tr').length).toBe(200);
+    expect(host.querySelectorAll('.quote').length).toBe(200);
 
     button.click();
     fixture.detectChanges();
-    expect(host.querySelectorAll('tbody tr').length).toBe(250);
+    expect(host.querySelectorAll('.quote').length).toBe(250);
     expect(host.querySelector('button')).toBeNull();
   });
 });

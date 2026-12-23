@@ -2,34 +2,23 @@
   <h2 id="market-heading">市場行情</h2>
   <ng-container *ngIf="state$ | async as state; else loading">
     <p *ngIf="state.error" role="alert">無法載入行情資料，請重新整理頁面。</p>
-    <div *ngIf="!state.error" class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">股票代碼</th>
-            <th scope="col">股票名稱</th>
-            <th scope="col" class="number">成交價</th>
-            <th scope="col" class="number">漲跌價差</th>
-            <th scope="col" class="number">漲跌幅</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let quote of state.quotes | slice:0:visibleCount">
-            <td>{{ quote.code }}</td>
-            <td>{{ quote.name }}</td>
-            <td class="number">{{ quote.price === null ? '—' : (quote.price | number:'1.2-4') }}</td>
-            <td class="number" [class.up]="quote.change !== null && quote.change > 0"
-              [class.down]="quote.change !== null && quote.change < 0">
-              {{ quote.change === null ? '—' : ((quote.change > 0 ? '+' : '') + (quote.change | number:'1.2-4')) }}
-            </td>
-            <td class="number" [class.up]="quote.changePercent !== null && quote.changePercent > 0"
-              [class.down]="quote.changePercent !== null && quote.changePercent < 0">
-              {{ quote.changePercent === null ? '—' : ((quote.changePercent > 0 ? '+' : '') + (quote.changePercent | percent:'1.2-2')) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <ul *ngIf="!state.error" class="quote-list">
+      <li class="quote" *ngFor="let quote of state.quotes | slice:0:visibleCount">
+        <div class="identity">
+          <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
+          <span class="name">{{ quote.name }}</span>
+        </div>
+        <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-4') }}</span>
+        <div class="change"><span class="badge" [class.up]="quote.change !== null && quote.change > 0"
+          [class.down]="quote.change !== null && quote.change < 0">
+          {{ quote.change === null ? '—' : ((quote.change > 0 ? '+' : '') + (quote.change | number:'1.2-4')) }}
+        </span></div>
+        <div class="change"><span class="badge" [class.up]="quote.changePercent !== null && quote.changePercent > 0"
+          [class.down]="quote.changePercent !== null && quote.changePercent < 0">
+          {{ quote.changePercent === null ? '—' : ((quote.changePercent > 0 ? '+' : '') + (quote.changePercent | percent:'1.2-2')) }}
+        </span></div>
+      </li>
+    </ul>
     <button *ngIf="!state.error && visibleCount < state.quotes.length"
       type="button" class="load-more" (click)="loadMore()">載入更多</button>
   </ng-container>
