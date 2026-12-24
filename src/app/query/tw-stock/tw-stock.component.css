@@ -8,6 +8,25 @@ h2 {
   margin: 0 0 1rem;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+
+.filters label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filters input {
+  min-width: 0;
+  padding: 0.5rem;
+}
+
 .quote-list {
   list-style: none;
   margin: 0;

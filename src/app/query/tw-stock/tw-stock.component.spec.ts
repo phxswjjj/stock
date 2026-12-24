@@ -17,7 +17,8 @@ describe('TwStockComponent', () => {
         provide: MarketQuoteService,
         useValue: {
           getQuotes: () => of(Array.from({ length: 250 }, (_, index) => ({
-            code: index === 0 ? '00400A' : String(2330 + index), name: '測試', market: 'TWSE',
+            code: index === 0 ? '00400A' : String(2330 + index),
+            name: index === 0 ? '主動基金' : index === 1 ? '台積電' : '測試', market: 'TWSE',
             price: 10, change: index === 0 ? 1 : -1, changePercent: index === 0 ? 1 / 9 : -1 / 11
           })))
         }
@@ -36,6 +37,24 @@ describe('TwStockComponent', () => {
 
   it('should display the first 100 quotes', () => {
     expect(fixture.nativeElement.querySelectorAll('.quote').length).toBe(100);
+  });
+
+  it('filters by code prefix and name substring together', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const inputs = host.querySelectorAll<HTMLInputElement>('input');
+    inputs[0].value = ' 233 ';
+    inputs[0].dispatchEvent(new Event('input'));
+    inputs[1].value = '積電';
+    inputs[1].dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.quote').length).toBe(1);
+    expect(host.querySelector('.quote .code')?.textContent?.trim()).toBe('2331');
+
+    inputs[1].value = '不存在';
+    inputs[1].dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.quote').length).toBe(0);
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('沒有符合');
   });
 
   it('marks non-stock codes and shows gains and losses in the corresponding colors', () => {

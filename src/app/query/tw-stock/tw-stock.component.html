@@ -1,7 +1,18 @@
 <section aria-labelledby="market-heading">
   <h2 id="market-heading">市場行情</h2>
+  <div class="filters">
+    <label>股票代碼開頭
+      <input #codeInput type="search" placeholder="例如 233"
+        (input)="setFilters(codeInput.value, nameInput.value)">
+    </label>
+    <label>個股名稱
+      <input #nameInput type="search" placeholder="輸入名稱關鍵字"
+        (input)="setFilters(codeInput.value, nameInput.value)">
+    </label>
+  </div>
   <ng-container *ngIf="state$ | async as state; else loading">
     <p *ngIf="state.error" role="alert">無法載入行情資料，請重新整理頁面。</p>
+    <p *ngIf="!state.error && state.quotes.length === 0" role="status">沒有符合條件的行情。</p>
     <ul *ngIf="!state.error" class="quote-list">
       <li class="quote" *ngFor="let quote of state.quotes | slice:0:visibleCount">
         <div class="identity">

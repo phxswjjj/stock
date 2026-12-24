@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { catchError, map, of } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, map, of } from 'rxjs';
 import { MarketQuoteService } from '../market-quote.service';
 import { isNonStock } from '../stock-type';
 
@@ -14,11 +14,21 @@ export class TwStockComponent {
   private readonly quotes = inject(MarketQuoteService);
   private readonly pageSize = 100;
   visibleCount = this.pageSize;
+  private readonly filters = new BehaviorSubject({ code: '', name: '' });
 
-  readonly state$ = this.quotes.getQuotes().pipe(
-    map(quotes => ({ quotes, error: false })),
+  readonly state$ = combineLatest([this.quotes.getQuotes(), this.filters]).pipe(
+    map(([quotes, filters]) => ({
+      quotes: quotes.filter(quote => quote.code.toUpperCase().startsWith(filters.code)
+        && quote.name.toLowerCase().includes(filters.name)),
+      error: false
+    })),
     catchError(() => of({ quotes: [], error: true }))
   );
+
+  setFilters(code: string, name: string): void {
+    this.visibleCount = this.pageSize;
+    this.filters.next({ code: code.trim().toUpperCase(), name: name.trim().toLowerCase() });
+  }
 
   loadMore(): void {
     this.visibleCount += this.pageSize;
