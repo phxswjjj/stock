@@ -3,11 +3,7 @@
 }
 
 .content2 {
-  max-width: 1024px;
-  padding: 24px 48px;
+  max-width: 600px;
+  padding: 24px 0;
   margin: auto;
-}
-
-.list-summary {
-  width: 63%;
 }
