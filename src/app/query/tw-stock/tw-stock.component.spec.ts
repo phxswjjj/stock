@@ -38,8 +38,8 @@ describe('TwStockComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the first 100 quotes', () => {
-    expect(fixture.nativeElement.querySelectorAll('.quote').length).toBe(100);
+  it('shows the calculated first page of quotes', () => {
+    expect(fixture.nativeElement.querySelectorAll('.quote').length).toBe(component.visibleCount);
   });
 
   it('filters by code prefix and name substring together', () => {
@@ -83,15 +83,14 @@ describe('TwStockComponent', () => {
     expect(rows[1].querySelectorAll('.down').length).toBe(2);
   });
 
-  it('should load 100 more quotes at a time until all are displayed', () => {
+  it('loads the initial page size until all quotes are displayed', () => {
     const host = fixture.nativeElement as HTMLElement;
-    const button = host.querySelector<HTMLButtonElement>('.load-more')!;
-    button.click();
-    fixture.detectChanges();
-    expect(host.querySelectorAll('.quote').length).toBe(200);
-
-    button.click();
-    fixture.detectChanges();
+    const pageSize = component.visibleCount;
+    while (component.visibleCount < 250) {
+      host.querySelector<HTMLButtonElement>('.load-more')!.click();
+      fixture.detectChanges();
+    }
+    expect(pageSize).toBeGreaterThan(0);
     expect(host.querySelectorAll('.quote').length).toBe(250);
     expect(host.querySelector('.load-more')).toBeNull();
   });

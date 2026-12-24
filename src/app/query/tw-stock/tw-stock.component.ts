@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { BehaviorSubject, catchError, combineLatest, map, of } from 'rxjs';
 import { MarketQuote, MarketQuoteService } from '../market-quote.service';
 import { isNonStock } from '../stock-type';
@@ -15,9 +15,20 @@ export class TwStockComponent {
   readonly isNonStock = isNonStock;
   favoriteOnly = false;
   private readonly quotes = inject(MarketQuoteService);
-  private readonly pageSize = 100;
-  visibleCount = this.pageSize;
+  private pageSize = 1;
+  private pageSizeInitialized = false;
+  visibleCount = 1;
   private readonly filters = new BehaviorSubject({ code: '', name: '', favoriteOnly: false });
+
+  @ViewChild('quoteList')
+  set quoteList(element: ElementRef<HTMLUListElement> | undefined) {
+    if (!element || this.pageSizeInitialized) return;
+    this.pageSizeInitialized = true;
+    const listTop = element.nativeElement.getBoundingClientRect().top;
+    const availableHeight = window.innerHeight - listTop - 72;
+    this.pageSize = Math.max(1, Math.floor(availableHeight / 48));
+    this.visibleCount = this.pageSize;
+  }
 
   readonly state$ = combineLatest([this.quotes.getQuotes(), this.filters]).pipe(
     map(([quotes, filters]) => ({
