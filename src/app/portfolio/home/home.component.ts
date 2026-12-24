@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
 import { MarketQuote, MarketQuoteService } from '../../query/market-quote.service';
@@ -121,5 +121,27 @@ export class HomeComponent {
       || !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
       this.isDropTarget.set(false);
     }
+  }
+
+  @HostListener('document:dragover', ['$event'])
+  allowDeleteDrop(event: DragEvent): void {
+    const sourcePortfolioId = event.dataTransfer?.types.includes('application/x-stock-portfolio-id');
+    if (!sourcePortfolioId) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  @HostListener('document:drop', ['$event'])
+  deletePortfolioOutsideCategoryArea(event: DragEvent): void {
+    const portfolioId = event.dataTransfer?.getData('application/x-stock-portfolio-id');
+    if (!portfolioId) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('.list-portfolio')) return;
+    event.preventDefault();
+    const portfolio = this.portfolios().find(item => item.id === portfolioId);
+    if (!portfolio || !window.confirm(
+      `確定刪除「${portfolio.name}」分類？只屬於此分類的最愛會移至未分類，其他分類關聯會保留。`
+    )) return;
+    this.favorites.deletePortfolio(portfolioId);
   }
 }

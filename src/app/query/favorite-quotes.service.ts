@@ -99,6 +99,26 @@ export class FavoriteQuotesService {
     }
   }
 
+  deletePortfolio(portfolioId: string): void {
+    if (portfolioId === 'uncategorized' || !this.portfolios().some(portfolio => portfolio.id === portfolioId)) return;
+    const nextFavorites = new Map(this.favorites());
+    for (const [code, favorite] of nextFavorites) {
+      if (!favorite.portfolioIds.includes(portfolioId)) continue;
+      nextFavorites.set(code, {
+        ...favorite,
+        portfolioIds: favorite.portfolioIds.filter(id => id !== portfolioId)
+      });
+    }
+    const nextPortfolios = this.portfolios().filter(portfolio => portfolio.id !== portfolioId);
+    this.portfolios.set(nextPortfolios);
+    this.save(nextFavorites);
+    try {
+      localStorage.setItem(portfolioStorageKey, JSON.stringify(nextPortfolios));
+    } catch {
+      return;
+    }
+  }
+
   private readPortfolios(): FavoritePortfolio[] {
     const defaults: FavoritePortfolio[] = [
       { id: 'id1', name: 'demo1' },
@@ -106,7 +126,9 @@ export class FavoriteQuotesService {
       { id: 'id3', name: 'demo3' }
     ];
     try {
-      const value: unknown = JSON.parse(localStorage.getItem(portfolioStorageKey) ?? '[]');
+      const savedPortfolios = localStorage.getItem(portfolioStorageKey);
+      if (savedPortfolios === null) return defaults;
+      const value: unknown = JSON.parse(savedPortfolios);
       if (!Array.isArray(value)) return defaults;
       const saved = value.filter((entry): entry is FavoritePortfolio =>
         typeof entry === 'object' && entry !== null && 'id' in entry && typeof entry.id === 'string'
@@ -122,9 +144,9 @@ export class FavoriteQuotesService {
         }
         this.save(next);
       }
-      return [...defaults, ...saved.filter(portfolio => portfolio.name.trim().toLocaleLowerCase() !== '未分類'
-        && !defaults.some(item => item.id === portfolio.id)
-        && !defaults.some(item => item.name.toLocaleLowerCase() === portfolio.name.trim().toLocaleLowerCase()))];
+      return saved.filter((portfolio, index) => portfolio.name.trim().toLocaleLowerCase() !== '未分類'
+        && saved.findIndex(item => item.name.trim().toLocaleLowerCase()
+          === portfolio.name.trim().toLocaleLowerCase()) === index);
     } catch {
       return defaults;
     }
