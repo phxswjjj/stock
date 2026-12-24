@@ -1,17 +1,31 @@
 <div class="content1">
-  <div class="list-portfolio">
+  <div class="list-portfolio" [class.drop-target]="isDropTarget()"
+    (dragover)="allowDrop($event)" (dragleave)="leaveDropTarget($event)" (drop)="dropFavorite($event)">
     <button *ngFor="let portfolio of visiblePortfolios()" type="button" class="portfolio"
+      [attr.data-portfolio-id]="portfolio.id"
       [class.selected]="activePortfolioId() === portfolio.id"
+      [draggable]="portfolio.id !== 'uncategorized'"
+      (dragstart)="startPortfolioDrag($event, portfolio.id)"
       (click)="selectedPortfolioId.set(portfolio.id)">
       <span class="icon material-icons">format_list_bulleted</span>
       <span class="name">{{ portfolio.name }}</span>
       <span class="detail">{{ count(portfolio.id) }}</span>
     </button>
+    <form *ngIf="pendingFavoriteCode()" class="new-portfolio" (submit)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
+      <label>新分類名稱
+        <input type="text" [value]="draftPortfolioName()"
+          (input)="draftPortfolioName.set($any($event.target).value)"
+          (keydown.enter)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
+      </label>
+      <button type="submit" [disabled]="!draftPortfolioName().trim()">加入分類</button>
+      <button type="button" (click)="cancelPortfolioCreation()">取消</button>
+    </form>
   </div>
 </div>
 <div class="content2">
   <ul class="favorite-list">
-    <li *ngFor="let quote of visibleQuotes(); trackBy: trackByCode" class="favorite-row">
+    <li *ngFor="let quote of visibleQuotes(); trackBy: trackByCode" class="favorite-row"
+      draggable="true" (dragstart)="startFavoriteDrag($event, quote.code)">
       <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
       <span class="name">{{ quote.name }}</span>
       <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-2') }}</span>

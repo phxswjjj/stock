@@ -1,18 +1,48 @@
 import { Injectable, signal } from '@angular/core';
 
 const storageKey = 'tw-favorite-quotes';
+const portfolioStorageKey = 'tw-favorite-portfolios';
 
 export interface FavoriteQuote {
   code: string;
   portfolioIds: string[];
 }
 
+export interface FavoritePortfolio {
+  id: string;
+  name: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FavoriteQuotesService {
   private readonly favorites = signal<ReadonlyMap<string, FavoriteQuote>>(this.read());
+  private readonly portfolios = signal<FavoritePortfolio[]>(this.readPortfolios());
 
   list(): readonly FavoriteQuote[] {
     return [...this.favorites().values()];
+  }
+
+  listPortfolios(): readonly FavoritePortfolio[] {
+    return this.portfolios();
+  }
+
+  getOrCreatePortfolio(name: string): FavoritePortfolio {
+    const normalizedName = name.trim();
+    if (normalizedName.toLocaleLowerCase() === '未分類') {
+      return { id: 'uncategorized', name: '未分類' };
+    }
+    const existing = this.portfolios().find(portfolio =>
+      portfolio.name.toLocaleLowerCase() === normalizedName.toLocaleLowerCase());
+    if (existing) return existing;
+    const portfolio = { id: `portfolio-${crypto.randomUUID()}`, name: normalizedName };
+    const next = [...this.portfolios(), portfolio];
+    this.portfolios.set(next);
+    try {
+      localStorage.setItem(portfolioStorageKey, JSON.stringify(next));
+    } catch {
+      return portfolio;
+    }
+    return portfolio;
   }
 
   has(code: string): boolean {
@@ -36,6 +66,68 @@ export class FavoriteQuotesService {
     const next = new Map(this.favorites());
     next.set(code, { ...favorite, portfolioIds: [...new Set(portfolioIds)] });
     this.save(next);
+  }
+
+  addToPortfolio(code: string, portfolioId: string): void {
+    if (portfolioId === 'uncategorized') {
+      this.setPortfolios(code, []);
+      return;
+    }
+    this.setPortfolios(code, [...this.portfolioIds(code), portfolioId]);
+  }
+
+  mergePortfolios(sourceId: string, targetId: string): void {
+    if (sourceId === targetId || sourceId === 'uncategorized') return;
+    if (!this.portfolios().some(portfolio => portfolio.id === sourceId)) return;
+    if (targetId !== 'uncategorized' && !this.portfolios().some(portfolio => portfolio.id === targetId)) return;
+
+    const nextFavorites = new Map(this.favorites());
+    for (const [code, favorite] of nextFavorites) {
+      if (!favorite.portfolioIds.includes(sourceId)) continue;
+      const portfolioIds = targetId === 'uncategorized'
+        ? favorite.portfolioIds.filter(id => id !== sourceId)
+        : [...new Set(favorite.portfolioIds.map(id => id === sourceId ? targetId : id))];
+      nextFavorites.set(code, { ...favorite, portfolioIds });
+    }
+    const nextPortfolios = this.portfolios().filter(portfolio => portfolio.id !== sourceId);
+    this.portfolios.set(nextPortfolios);
+    this.save(nextFavorites);
+    try {
+      localStorage.setItem(portfolioStorageKey, JSON.stringify(nextPortfolios));
+    } catch {
+      return;
+    }
+  }
+
+  private readPortfolios(): FavoritePortfolio[] {
+    const defaults: FavoritePortfolio[] = [
+      { id: 'id1', name: 'demo1' },
+      { id: 'id2', name: 'demo2' },
+      { id: 'id3', name: 'demo3' }
+    ];
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(portfolioStorageKey) ?? '[]');
+      if (!Array.isArray(value)) return defaults;
+      const saved = value.filter((entry): entry is FavoritePortfolio =>
+        typeof entry === 'object' && entry !== null && 'id' in entry && typeof entry.id === 'string'
+        && 'name' in entry && typeof entry.name === 'string');
+      const reservedIds = new Set(saved
+        .filter(portfolio => portfolio.name.trim().toLocaleLowerCase() === '未分類')
+        .map(portfolio => portfolio.id));
+      if (reservedIds.size > 0) {
+        const next = new Map(this.favorites());
+        for (const [code, favorite] of next) {
+          const portfolioIds = favorite.portfolioIds.filter(id => !reservedIds.has(id));
+          if (portfolioIds.length !== favorite.portfolioIds.length) next.set(code, { ...favorite, portfolioIds });
+        }
+        this.save(next);
+      }
+      return [...defaults, ...saved.filter(portfolio => portfolio.name.trim().toLocaleLowerCase() !== '未分類'
+        && !defaults.some(item => item.id === portfolio.id)
+        && !defaults.some(item => item.name.toLocaleLowerCase() === portfolio.name.trim().toLocaleLowerCase()))];
+    } catch {
+      return defaults;
+    }
   }
 
   private save(next: Map<string, FavoriteQuote>): void {

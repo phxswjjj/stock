@@ -15,21 +15,21 @@ import { isNonStock } from '../../query/stock-type';
 export class HomeComponent {
   readonly isNonStock = isNonStock;
   private readonly favorites = inject(FavoriteQuotesService);
+  readonly portfolios = computed(() => this.favorites.listPortfolios());
   private readonly quotes = toSignal(
     inject(MarketQuoteService).getQuotes().pipe(catchError(() => of([]))),
     { initialValue: [] }
   );
   readonly selectedPortfolioId = signal('uncategorized');
-  readonly portfolios = [
+  readonly categoryOptions = computed(() => [
     new Portfolio('uncategorized', '未分類'),
-    new Portfolio('id1', 'demo1'),
-    new Portfolio('id2', 'demo2'),
-    new Portfolio('id3', 'demo3')
-  ];
+    ...this.portfolios().map(portfolio => new Portfolio(portfolio.id, portfolio.name))
+  ]);
   readonly visiblePortfolios = computed(() => {
     const favorites = this.favorites.list();
-    return this.portfolios.filter(portfolio => favorites.some(favorite => portfolio.id === 'uncategorized'
-      ? favorite.portfolioIds.length === 0 : favorite.portfolioIds.includes(portfolio.id)));
+    const [uncategorized, ...categorized] = this.categoryOptions();
+    return [uncategorized, ...categorized.filter(portfolio =>
+      favorites.some(favorite => favorite.portfolioIds.includes(portfolio.id)))];
   });
   readonly activePortfolioId = computed(() => {
     const available = this.visiblePortfolios();
@@ -45,6 +45,9 @@ export class HomeComponent {
       .map(favorite => favorite.code));
     return this.quotes().filter(quote => codes.has(quote.code));
   });
+  readonly pendingFavoriteCode = signal<string | null>(null);
+  readonly draftPortfolioName = signal('');
+  readonly isDropTarget = signal(false);
 
   count(portfolioId: string): number {
     return this.favorites.list().filter(favorite => portfolioId === 'uncategorized'
@@ -53,5 +56,70 @@ export class HomeComponent {
 
   trackByCode(_index: number, quote: MarketQuote): string {
     return quote.code;
+  }
+
+  allowDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDropTarget.set(true);
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = event.dataTransfer.types.includes('application/x-stock-portfolio-id')
+        ? 'move' : 'copy';
+    }
+  }
+
+  startFavoriteDrag(event: DragEvent, code: string): void {
+    event.dataTransfer?.setData('text/plain', code);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
+  }
+
+  startPortfolioDrag(event: DragEvent, portfolioId: string): void {
+    event.dataTransfer?.setData('application/x-stock-portfolio-id', portfolioId);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  dropFavorite(event: DragEvent): void {
+    event.preventDefault();
+    this.isDropTarget.set(false);
+    const sourcePortfolioId = event.dataTransfer?.getData('application/x-stock-portfolio-id');
+    const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-portfolio-id]') : null;
+    const targetPortfolioId = target?.dataset['portfolioId'];
+    if (sourcePortfolioId && targetPortfolioId && sourcePortfolioId !== targetPortfolioId) {
+      this.favorites.mergePortfolios(sourcePortfolioId, targetPortfolioId);
+      this.selectedPortfolioId.set(targetPortfolioId);
+      return;
+    }
+
+    const code = event.dataTransfer?.getData('text/plain');
+    if (!code || !this.favorites.has(code)) return;
+    if (targetPortfolioId) {
+      this.favorites.addToPortfolio(code, targetPortfolioId);
+      this.selectedPortfolioId.set(targetPortfolioId);
+      return;
+    }
+    this.pendingFavoriteCode.set(code);
+    this.draftPortfolioName.set('');
+  }
+
+  createPortfolioForDraggedFavorite(): void {
+    const code = this.pendingFavoriteCode();
+    const name = this.draftPortfolioName().trim();
+    if (!code || !name) return;
+    const portfolio = this.favorites.getOrCreatePortfolio(name);
+    this.favorites.addToPortfolio(code, portfolio.id);
+    this.selectedPortfolioId.set(portfolio.id);
+    this.pendingFavoriteCode.set(null);
+    this.draftPortfolioName.set('');
+  }
+
+  cancelPortfolioCreation(): void {
+    this.pendingFavoriteCode.set(null);
+    this.draftPortfolioName.set('');
+  }
+
+  leaveDropTarget(event: DragEvent): void {
+    if (!event.currentTarget || !event.relatedTarget
+      || !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
+      this.isDropTarget.set(false);
+    }
   }
 }
