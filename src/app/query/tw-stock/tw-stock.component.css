@@ -17,13 +17,50 @@ h2 {
 
 .filters label {
   display: flex;
-  flex: 1 1 180px;
+  flex: 0 1 147px;
+  min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
 
+.filters .favorite-filter {
+  display: flex;
+  flex: 0 0 26px;
+  flex-direction: row;
+  align-items: flex-end;
+  width: 26px;
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.favorite-filter input {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.favorite-filter input::before {
+  content: '☆';
+}
+
+.favorite-filter input:checked::before {
+  content: '★';
+  color: #ffd54f;
+}
+
 .filters input {
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.5rem;
 }
 
@@ -43,6 +80,20 @@ h2 {
 
 .quote:hover {
   background: #28292a;
+}
+
+.favorite {
+  flex: 0 0 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.favorite[aria-pressed="true"] {
+  color: #ffd54f;
 }
 
 .identity {

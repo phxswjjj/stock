@@ -10,6 +10,7 @@ describe('TwStockComponent', () => {
   let fixture: ComponentFixture<TwStockComponent>;
 
   beforeEach(async () => {
+    localStorage.removeItem('tw-favorite-quotes');
     await TestBed.configureTestingModule({
       declarations: [ TwStockComponent ],
       imports: [CommonModule],
@@ -30,6 +31,8 @@ describe('TwStockComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  afterEach(() => localStorage.removeItem('tw-favorite-quotes'));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -57,6 +60,19 @@ describe('TwStockComponent', () => {
     expect(host.querySelector('[role="status"]')?.textContent).toContain('沒有符合');
   });
 
+  it('toggles a quote favorite and persists its code', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector<HTMLButtonElement>('.favorite')!;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem('tw-favorite-quotes')!)).toContain('00400A');
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('marks non-stock codes and shows gains and losses in the corresponding colors', () => {
     const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('.quote');
     expect(rows[0].querySelector('.code.non-stock')?.textContent?.trim()).toBe('00400A');
@@ -67,7 +83,7 @@ describe('TwStockComponent', () => {
 
   it('should load 100 more quotes at a time until all are displayed', () => {
     const host = fixture.nativeElement as HTMLElement;
-    const button = host.querySelector<HTMLButtonElement>('button')!;
+    const button = host.querySelector<HTMLButtonElement>('.load-more')!;
     button.click();
     fixture.detectChanges();
     expect(host.querySelectorAll('.quote').length).toBe(200);
@@ -75,6 +91,6 @@ describe('TwStockComponent', () => {
     button.click();
     fixture.detectChanges();
     expect(host.querySelectorAll('.quote').length).toBe(250);
-    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('.load-more')).toBeNull();
   });
 });

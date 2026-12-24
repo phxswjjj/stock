@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { BehaviorSubject, catchError, combineLatest, map, of } from 'rxjs';
 import { MarketQuoteService } from '../market-quote.service';
 import { isNonStock } from '../stock-type';
+import { FavoriteQuotesService } from '../favorite-quotes.service';
 
 @Component({
   standalone: false,
@@ -10,16 +11,19 @@ import { isNonStock } from '../stock-type';
   styleUrls: ['./tw-stock.component.css']
 })
 export class TwStockComponent {
+  readonly favorites = inject(FavoriteQuotesService);
   readonly isNonStock = isNonStock;
+  favoriteOnly = false;
   private readonly quotes = inject(MarketQuoteService);
   private readonly pageSize = 100;
   visibleCount = this.pageSize;
-  private readonly filters = new BehaviorSubject({ code: '', name: '' });
+  private readonly filters = new BehaviorSubject({ code: '', name: '', favoriteOnly: false });
 
   readonly state$ = combineLatest([this.quotes.getQuotes(), this.filters]).pipe(
     map(([quotes, filters]) => ({
       quotes: quotes.filter(quote => quote.code.toUpperCase().startsWith(filters.code)
-        && quote.name.toLowerCase().includes(filters.name)),
+        && quote.name.toLowerCase().includes(filters.name)
+        && (!filters.favoriteOnly || this.favorites.has(quote.code))),
       error: false
     })),
     catchError(() => of({ quotes: [], error: true }))
@@ -27,7 +31,22 @@ export class TwStockComponent {
 
   setFilters(code: string, name: string): void {
     this.visibleCount = this.pageSize;
-    this.filters.next({ code: code.trim().toUpperCase(), name: name.trim().toLowerCase() });
+    this.filters.next({
+      ...this.filters.value,
+      code: code.trim().toUpperCase(),
+      name: name.trim().toLowerCase()
+    });
+  }
+
+  setFavoriteOnly(enabled: boolean): void {
+    this.favoriteOnly = enabled;
+    this.visibleCount = this.pageSize;
+    this.filters.next({ ...this.filters.value, favoriteOnly: enabled });
+  }
+
+  toggleFavorite(code: string): void {
+    this.favorites.toggle(code);
+    if (this.favoriteOnly) this.filters.next({ ...this.filters.value });
   }
 
   loadMore(): void {
