@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { BehaviorSubject, catchError, combineLatest, map, of } from 'rxjs';
-import { MarketQuoteService } from '../market-quote.service';
+import { MarketQuote, MarketQuoteService } from '../market-quote.service';
 import { isNonStock } from '../stock-type';
 import { FavoriteQuotesService } from '../favorite-quotes.service';
 
@@ -47,6 +47,10 @@ export class TwStockComponent {
   toggleFavorite(code: string): void {
     this.favorites.toggle(code);
     if (this.favoriteOnly) this.filters.next({ ...this.filters.value });
+  }
+
+  trackByCode(_index: number, quote: MarketQuote): string {
+    return quote.code;
   }
 
   loadMore(): void {

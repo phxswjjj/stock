@@ -18,7 +18,7 @@
     <p *ngIf="state.error" role="alert">無法載入行情資料，請重新整理頁面。</p>
     <p *ngIf="!state.error && state.quotes.length === 0" role="status">沒有符合條件的行情。</p>
     <ul *ngIf="!state.error" class="quote-list">
-      <li class="quote" *ngFor="let quote of state.quotes | slice:0:visibleCount">
+      <li class="quote" *ngFor="let quote of state.quotes | slice:0:visibleCount; trackBy: trackByCode">
         <button type="button" class="favorite" [attr.aria-pressed]="favorites.has(quote.code)"
           [attr.aria-label]="(favorites.has(quote.code) ? '移除我的最愛 ' : '加入我的最愛 ') + quote.code"
           (click)="toggleFavorite(quote.code)">{{ favorites.has(quote.code) ? '★' : '☆' }}</button>
