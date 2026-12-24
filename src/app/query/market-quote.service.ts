@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { forkJoin, map, Observable } from 'rxjs';
+import { defer, finalize, forkJoin, map, Observable, of, shareReplay, tap } from 'rxjs';
 
 interface TpexRow {
   SecuritiesCompanyCode: string;
@@ -25,6 +25,24 @@ export interface MarketQuote {
   changePercent: number | null;
 }
 
+interface QuoteCache {
+  quotes: MarketQuote[];
+  expiresAt: number;
+}
+
+const cacheKey = 'tw-market-quotes';
+const cacheDuration = 10 * 60 * 1000;
+
+function isQuote(value: unknown): value is MarketQuote {
+  if (!value || typeof value !== 'object') return false;
+  const quote = value as Record<string, unknown>;
+  const nullableNumber = (n: unknown) => n === null || (typeof n === 'number' && Number.isFinite(n));
+  return typeof quote['code'] === 'string' && typeof quote['name'] === 'string'
+    && (quote['market'] === 'TPEX' || quote['market'] === 'TWSE')
+    && nullableNumber(quote['price']) && nullableNumber(quote['change'])
+    && nullableNumber(quote['changePercent']);
+}
+
 function parseQuoteNumber(value: string): number | null {
   const trimmed = value.trim().replace(/,/g, '');
   if (!trimmed) return null;
@@ -47,9 +65,49 @@ function createQuote(
 
 @Injectable({ providedIn: 'root' })
 export class MarketQuoteService {
+  private inFlight?: Observable<MarketQuote[]>;
+
   constructor(private readonly http: HttpClient) {}
 
   getQuotes(): Observable<MarketQuote[]> {
+    return defer(() => {
+      const cached = this.readCache();
+      if (cached) return of(cached);
+      if (!this.inFlight) {
+        this.inFlight = this.fetchQuotes().pipe(
+          tap(quotes => this.writeCache(quotes)),
+          finalize(() => { this.inFlight = undefined; }),
+          shareReplay({ bufferSize: 1, refCount: false })
+        );
+      }
+      return this.inFlight;
+    });
+  }
+
+  private readCache(): MarketQuote[] | null {
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (!raw) return null;
+      const cache = JSON.parse(raw) as Partial<QuoteCache> | null;
+      if (!cache || typeof cache.expiresAt !== 'number' || !Number.isFinite(cache.expiresAt)
+        || Date.now() >= cache.expiresAt || !Array.isArray(cache.quotes)
+        || !cache.quotes.every(isQuote)) return null;
+      return cache.quotes;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeCache(quotes: MarketQuote[]): void {
+    try {
+      const cache: QuoteCache = { quotes, expiresAt: Date.now() + cacheDuration };
+      localStorage.setItem(cacheKey, JSON.stringify(cache));
+    } catch {
+      return;
+    }
+  }
+
+  private fetchQuotes(): Observable<MarketQuote[]> {
     return forkJoin({
       tpex: this.http.get<TpexRow[]>('data/TPEX.json'),
       twse: this.http.get<TwseRow[]>('data/TWSE.json')
