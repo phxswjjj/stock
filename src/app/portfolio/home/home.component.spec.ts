@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { of } from 'rxjs';
+import { MarketQuoteService } from '../../query/market-quote.service';
 
 import { HomeComponent } from './home.component';
 
@@ -12,6 +14,10 @@ describe('HomeComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ HomeComponent ],
       imports: [CommonModule],
+      providers: [{
+        provide: MarketQuoteService,
+        useValue: { getQuotes: () => of([]) }
+      }],
       schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();

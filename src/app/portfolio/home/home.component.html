@@ -1,10 +1,29 @@
 <div class="content1">
   <div class="list-portfolio">
-    <app-item *ngFor="let portfolio of portfolios" [portfolio]="portfolio"></app-item>
+    <button *ngFor="let portfolio of visiblePortfolios()" type="button" class="portfolio"
+      [class.selected]="activePortfolioId() === portfolio.id"
+      (click)="selectedPortfolioId.set(portfolio.id)">
+      <span class="icon material-icons">format_list_bulleted</span>
+      <span class="name">{{ portfolio.name }}</span>
+      <span class="detail">{{ count(portfolio.id) }}</span>
+    </button>
   </div>
 </div>
 <div class="content2">
-  <div class="list-summary">
-    <app-summary></app-summary>
-  </div>
+  <ul class="favorite-list">
+    <li *ngFor="let quote of visibleQuotes(); trackBy: trackByCode" class="favorite-row">
+      <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
+      <span class="name">{{ quote.name }}</span>
+      <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-2') }}</span>
+      <span class="change"><span class="badge" [class.up]="quote.change !== null && quote.change > 0"
+        [class.down]="quote.change !== null && quote.change < 0">
+        {{ quote.change === null ? '—' : ('$' + (quote.change | number:'1.2-2')) }}
+      </span></span>
+      <span class="change"><span class="badge" [class.up]="quote.changePercent !== null && quote.changePercent > 0"
+        [class.down]="quote.changePercent !== null && quote.changePercent < 0">
+        {{ quote.changePercent === null ? '—' : (quote.changePercent | percent:'1.2-2') }}
+      </span></span>
+    </li>
+  </ul>
+  <p *ngIf="visibleQuotes().length === 0" class="empty">此分類沒有我的最愛。</p>
 </div>

@@ -60,14 +60,16 @@ describe('TwStockComponent', () => {
     expect(host.querySelector('[role="status"]')?.textContent).toContain('沒有符合');
   });
 
-  it('toggles a quote favorite and persists its code', () => {
+  it('toggles a quote favorite and persists it without categories', () => {
     const host = fixture.nativeElement as HTMLElement;
     const button = host.querySelector<HTMLButtonElement>('.favorite')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(JSON.parse(localStorage.getItem('tw-favorite-quotes')!)).toContain('00400A');
+    expect(JSON.parse(localStorage.getItem('tw-favorite-quotes')!)).toEqual([
+      { code: '00400A', portfolioIds: [] }
+    ]);
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-pressed')).toBe('false');
