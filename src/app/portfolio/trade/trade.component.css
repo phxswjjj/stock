@@ -52,6 +52,11 @@ th, td {
   border-bottom: 1px solid #888;
 }
 
+.price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 tr.editing td {
   background: #244467;
   color: #fff;

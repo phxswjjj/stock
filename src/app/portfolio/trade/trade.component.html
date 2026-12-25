@@ -30,16 +30,15 @@
     <table>
       <thead>
         <tr>
-          <th>交易日期</th><th>成交價</th><th>股數</th><th>備註</th><th>操作</th>
+          <th>交易日期</th><th class="price">成交價</th><th>股數</th><th>操作</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let trade of trades()" [class.editing]="editing() === trade.id"
           [attr.aria-current]="editing() === trade.id ? 'true' : null">
           <td>{{ trade.date }}</td>
-          <td>{{ trade.amount | number:'1.0-20' }}</td>
+          <td class="price">{{ trade.amount | number:'1.2-2' }}</td>
           <td>{{ trade.shares | number }}</td>
-          <td>{{ trade.note }}</td>
           <td class="actions">
             <button type="button" (click)="edit(trade)">編輯</button>
             <button type="button" (click)="remove(trade)">刪除</button>
