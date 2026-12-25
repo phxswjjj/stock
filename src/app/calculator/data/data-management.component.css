@@ -17,10 +17,19 @@ th, td {
 }
 
 .actions {
+  box-sizing: border-box;
+  width: 112px;
+  min-width: 112px;
+  max-width: 112px;
   white-space: nowrap;
 }
 
 .size {
+  box-sizing: border-box;
+  width: 70px;
+  min-width: 70px;
+  max-width: 70px;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
