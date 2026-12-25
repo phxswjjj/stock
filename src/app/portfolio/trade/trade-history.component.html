@@ -5,20 +5,22 @@
     <table>
       <thead>
         <tr>
-          <th>交易日期</th><th>股票代碼</th><th class="price">成交價</th><th>股數</th>
+          <th>交易日期</th><th>股票代碼</th><th class="price">成交價</th><th class="shares">股數</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let record of records()">
           <td>{{ record.trade.date }}</td>
           <td>
-            <a class="code" [class.non-stock]="isNonStock(record.code)"
-              [routerLink]="['/portfolio/trade', record.code]"
-              [queryParams]="{ name: names().get(record.code) }">{{ record.code }}</a>
-            <span class="stock-name">{{ names().get(record.code) ?? '名稱未取得' }}</span>
+            <div class="stock-identity">
+              <a class="code" [class.non-stock]="isNonStock(record.code)"
+                [routerLink]="['/portfolio/trade', record.code]"
+                [queryParams]="{ name: names().get(record.code) }">{{ record.code }}</a>
+              <span class="stock-name">{{ names().get(record.code) ?? '名稱未取得' }}</span>
+            </div>
           </td>
           <td class="price">{{ record.trade.amount | number:'1.2-2' }}</td>
-          <td>{{ record.trade.shares | number }}</td>
+          <td class="shares">{{ record.trade.shares | number }}</td>
         </tr>
       </tbody>
     </table>
