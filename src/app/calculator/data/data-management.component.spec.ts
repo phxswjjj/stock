@@ -1,19 +1,33 @@
 import { TestBed } from '@angular/core/testing';
-import { DataManagementComponent } from './data-management.component';
+import { DataManagementComponent, formatStorageSize } from './data-management.component';
 
 describe('DataManagementComponent', () => {
   const key = 'data-management-test-key';
 
   afterEach(() => localStorage.removeItem(key));
 
-  it('shows the value length in K to one decimal place', async () => {
+  it('formats sizes using B, K, M and G', () => {
+    expect(formatStorageSize(0)).toBe('0 B');
+    expect(formatStorageSize(1023)).toBe('1023 B');
+    expect(formatStorageSize(1024)).toBe('1.0 K');
+    expect(formatStorageSize(1536)).toBe('1.5 K');
+    expect(formatStorageSize(1024 ** 2)).toBe('1.0 M');
+    expect(formatStorageSize(1024 ** 3)).toBe('1.0 G');
+  });
+
+  it('shows the UTF-8 value size with the appropriate unit', async () => {
     localStorage.setItem(key, 'x'.repeat(1600000));
     await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
     const fixture = TestBed.createComponent(DataManagementComponent);
     fixture.detectChanges();
     const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTableRowElement>('tbody tr');
     const row = Array.from(rows).find(item => item.cells[0].textContent?.trim() === key);
-    expect(row?.cells[2].textContent?.trim()).toBe('1,562.5');
+    expect(row?.cells[2].textContent?.trim()).toBe('1.5 M');
+    localStorage.setItem(key, '台股');
+    fixture.componentInstance.refresh();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(row?.cells[2].textContent?.trim()).toBe('6 B');
   });
 
   it('shows descriptions for known keys and leaves unknown descriptions blank', async () => {
