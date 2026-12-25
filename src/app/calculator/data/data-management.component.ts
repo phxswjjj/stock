@@ -9,7 +9,12 @@ import { StorageKeyDescriptionService } from './storage-key-description.service'
 })
 export class DataManagementComponent {
   readonly descriptions = inject(StorageKeyDescriptionService);
+  private readonly sizeFormatter = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
   keys: string[] = [];
+  sizes = new Map<string, string>();
   error = '';
 
   constructor() {
@@ -21,9 +26,13 @@ export class DataManagementComponent {
     try {
       this.keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
         .filter((key): key is string => key !== null).sort();
+      this.sizes = new Map(this.keys.map(key => [
+        key, this.sizeFormatter.format((localStorage.getItem(key)?.length ?? 0) / 1024)
+      ]));
       this.error = '';
     } catch {
       this.keys = [];
+      this.sizes.clear();
       this.error = '無法讀取 localStorage。';
     }
   }

@@ -20,6 +20,11 @@ th, td {
   white-space: nowrap;
 }
 
+.size {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 button + button {
   margin-left: .5rem;
 }

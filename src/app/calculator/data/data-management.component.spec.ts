@@ -6,6 +6,16 @@ describe('DataManagementComponent', () => {
 
   afterEach(() => localStorage.removeItem(key));
 
+  it('shows the value length in K to one decimal place', async () => {
+    localStorage.setItem(key, 'x'.repeat(1600000));
+    await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(DataManagementComponent);
+    fixture.detectChanges();
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTableRowElement>('tbody tr');
+    const row = Array.from(rows).find(item => item.cells[0].textContent?.trim() === key);
+    expect(row?.cells[2].textContent?.trim()).toBe('1,562.5');
+  });
+
   it('shows descriptions for known keys and leaves unknown descriptions blank', async () => {
     const knownKey = 'tw-favorite-portfolios';
     const previous = localStorage.getItem(knownKey);
