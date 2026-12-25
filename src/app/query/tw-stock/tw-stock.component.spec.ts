@@ -39,6 +39,7 @@ describe('TwStockComponent', () => {
   });
 
   it('shows the calculated first page of quotes', () => {
+    expect(fixture.nativeElement.querySelectorAll('.quote').length).toBeGreaterThanOrEqual(10);
     expect(fixture.nativeElement.querySelectorAll('.quote').length).toBe(component.visibleCount);
   });
 
@@ -90,7 +91,7 @@ describe('TwStockComponent', () => {
       host.querySelector<HTMLButtonElement>('.load-more')!.click();
       fixture.detectChanges();
     }
-    expect(pageSize).toBeGreaterThan(0);
+    expect(pageSize).toBeGreaterThanOrEqual(10);
     expect(host.querySelectorAll('.quote').length).toBe(250);
     expect(host.querySelector('.load-more')).toBeNull();
   });

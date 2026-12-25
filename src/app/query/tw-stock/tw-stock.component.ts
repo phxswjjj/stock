@@ -15,9 +15,9 @@ export class TwStockComponent {
   readonly isNonStock = isNonStock;
   favoriteOnly = false;
   private readonly quotes = inject(MarketQuoteService);
-  private pageSize = 1;
+  private pageSize = 10;
   private pageSizeInitialized = false;
-  visibleCount = 1;
+  visibleCount = 10;
   private readonly filters = new BehaviorSubject({ code: '', name: '', favoriteOnly: false });
 
   @ViewChild('quoteList')
@@ -26,7 +26,7 @@ export class TwStockComponent {
     this.pageSizeInitialized = true;
     const listTop = element.nativeElement.getBoundingClientRect().top;
     const availableHeight = window.innerHeight - listTop - 72;
-    this.pageSize = Math.max(1, Math.floor(availableHeight / 48));
+    this.pageSize = Math.max(10, Math.floor(availableHeight / 48));
     this.visibleCount = this.pageSize;
   }
 
