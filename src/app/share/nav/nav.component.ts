@@ -1,7 +1,14 @@
 import { MenuItem } from 'primeng/api';
 
-import { Component, OnInit } from '@angular/core';
-import { Route, Router } from '@angular/router';
+import { AfterViewInit, Component, DestroyRef, inject, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Route, Router } from '@angular/router';
+import { Menubar } from 'primeng/menubar';
+
+interface ProcessedMenuItem {
+  item: MenuItem;
+  items?: ProcessedMenuItem[];
+}
 
 @Component({
   standalone: false,
@@ -9,10 +16,44 @@ import { Route, Router } from '@angular/router';
   templateUrl: './nav.component.html',
   styleUrls: ['./nav.component.css']
 })
-export class NavComponent implements OnInit {
+export class NavComponent implements OnInit, AfterViewInit {
+  @ViewChild(Menubar) private menu?: Menubar;
+  private readonly destroyRef = inject(DestroyRef);
   items!: MenuItem[];
 
   constructor(private router: Router) { }
+
+  ngAfterViewInit(): void {
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      if (event instanceof NavigationEnd && this.menu?.mobileActive) this.expandCurrentGroup();
+    });
+  }
+
+  onMenuClick(event: MouseEvent): void {
+    if (!(event.target as Element).closest('.p-menubar-button')) return;
+    event.stopPropagation();
+    if (this.menu?.mobileActive) this.expandCurrentGroup();
+  }
+
+  onMenuKeydown(event: KeyboardEvent): void {
+    if (['Enter', 'Space'].includes(event.code) && (event.target as Element).closest('.p-menubar-button')
+      && this.menu?.mobileActive) this.expandCurrentGroup();
+  }
+
+  private expandCurrentGroup(): void {
+    if (!this.menu) return;
+    const findGroups = (items: ProcessedMenuItem[]): ProcessedMenuItem[] | null => {
+      for (const entry of items) {
+        if (entry.item.routerLink && this.router.isActive('/' + entry.item.routerLink, {
+          paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored'
+        })) return [];
+        const childPath = entry.items && findGroups(entry.items);
+        if (childPath) return [entry, ...childPath];
+      }
+      return null;
+    };
+    this.menu.activeItemPath.set(findGroups(this.menu.processedItems) ?? []);
+  }
 
   ngOnInit(): void {
     this.items = [];
