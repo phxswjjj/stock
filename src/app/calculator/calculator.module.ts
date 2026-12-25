@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 
 import { CalculatorRoutingModule } from './calculator-routing.module';
 import { DdmComponent } from './ddm/ddm.component';
+import { DataManagementComponent } from './data/data-management.component';
 
 
 @NgModule({
   declarations: [
-    DdmComponent
+    DdmComponent,
+    DataManagementComponent
   ],
   imports: [
     CommonModule,

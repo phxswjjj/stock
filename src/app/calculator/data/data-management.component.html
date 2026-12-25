@@ -1,0 +1,25 @@
+<section class="data-management">
+  <h1>資料管理</h1>
+  <p>管理此瀏覽器的 localStorage 資料。</p>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (keys.length) {
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        @for (key of keys; track key) {
+          <tr>
+            <td>{{ key || '(空白 key)' }}</td>
+            <td class="actions">
+              <button type="button" (click)="exportKey(key)">匯出</button>
+              <button type="button" (click)="deleteKey(key)">刪除</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!error) {
+    <p>沒有 localStorage 資料。</p>
+  }
+</section>

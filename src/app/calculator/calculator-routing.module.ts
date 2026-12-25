@@ -1,4 +1,5 @@
 import { DdmComponent } from './ddm/ddm.component';
+import { DataManagementComponent } from './data/data-management.component';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
 
@@ -10,9 +11,17 @@ const ddmRoute: Route = {
   }
 };
 
+const dataManagementRoute: Route = {
+  path: 'data-management', component: DataManagementComponent,
+  data: {
+    display: '資料管理',
+    sort: 2,
+  }
+};
+
 const homeRoute: Route = {
   path: 'calc',
-  children: [ddmRoute],
+  children: [ddmRoute, dataManagementRoute],
   data: {
     display: '工具',
     sort: 1,
