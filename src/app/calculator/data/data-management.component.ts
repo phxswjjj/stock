@@ -1,4 +1,5 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
+import { StorageKeyDescriptionService } from './storage-key-description.service';
 
 @Component({
   standalone: false,
@@ -7,6 +8,7 @@ import { Component, HostListener } from '@angular/core';
   styleUrls: ['./data-management.component.css']
 })
 export class DataManagementComponent {
+  readonly descriptions = inject(StorageKeyDescriptionService);
   keys: string[] = [];
   error = '';
 

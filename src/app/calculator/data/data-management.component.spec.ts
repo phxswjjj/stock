@@ -6,6 +6,26 @@ describe('DataManagementComponent', () => {
 
   afterEach(() => localStorage.removeItem(key));
 
+  it('shows descriptions for known keys and leaves unknown descriptions blank', async () => {
+    const knownKey = 'tw-favorite-portfolios';
+    const previous = localStorage.getItem(knownKey);
+    localStorage.setItem(knownKey, 'private');
+    localStorage.setItem(key, 'private');
+    try {
+      await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
+      const fixture = TestBed.createComponent(DataManagementComponent);
+      fixture.detectChanges();
+      const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTableRowElement>('tbody tr'));
+      const cellsFor = (name: string) => Array.from(rows.find(row => row.cells[0].textContent?.trim() === name)!.cells)
+        .map(cell => cell.textContent?.trim());
+      expect(cellsFor(knownKey)[1]).toBe('台股-我的最愛分類(投資組合)');
+      expect(cellsFor(key)[1]).toBe('');
+    } finally {
+      if (previous === null) localStorage.removeItem(knownKey);
+      else localStorage.setItem(knownKey, previous);
+    }
+  });
+
   it('downloads JSON and text without changing their contents', async () => {
     await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
     const component = TestBed.createComponent(DataManagementComponent).componentInstance;
