@@ -30,4 +30,28 @@ describe('HomeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('focuses the name input when the new category form opens', () => {
+    component.pendingFavoriteCode.set('00400A');
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.new-portfolio input');
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('cancels category creation when Escape is pressed in the input', () => {
+    component.pendingFavoriteCode.set('00400A');
+    component.draftPortfolioName.set('測試');
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.new-portfolio input');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.new-portfolio')).toBeNull();
+    expect(component.pendingFavoriteCode()).toBeNull();
+    expect(component.draftPortfolioName()).toBe('');
+  });
 });

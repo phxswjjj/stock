@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
 import { MarketQuote, MarketQuoteService } from '../../query/market-quote.service';
@@ -13,6 +13,11 @@ import { isNonStock } from '../../query/stock-type';
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent {
+  @ViewChild('portfolioNameInput')
+  set portfolioNameInput(input: ElementRef<HTMLInputElement> | undefined) {
+    input?.nativeElement.focus();
+  }
+
   readonly isNonStock = isNonStock;
   private readonly favorites = inject(FavoriteQuotesService);
   readonly portfolios = computed(() => this.favorites.listPortfolios());

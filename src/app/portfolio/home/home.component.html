@@ -13,8 +13,9 @@
     </button>
     <form *ngIf="pendingFavoriteCode()" class="new-portfolio" (submit)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
       <label>新分類名稱
-        <input type="text" [value]="draftPortfolioName()"
+        <input #portfolioNameInput type="text" [value]="draftPortfolioName()"
           (input)="draftPortfolioName.set($any($event.target).value)"
+          (keydown.escape)="$event.preventDefault(); cancelPortfolioCreation()"
           (keydown.enter)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
       </label>
       <button type="submit" [disabled]="!draftPortfolioName().trim()">加入分類</button>
