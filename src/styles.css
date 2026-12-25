@@ -7,3 +7,9 @@ a {
 html {
   overflow-y: scroll;
 }
+
+.p-menubar .p-menubar-item-link.p-menubar-item-link-active {
+  background: #263b53;
+  color: #b9dcff;
+  box-shadow: inset 3px 0 #64b5ff;
+}
