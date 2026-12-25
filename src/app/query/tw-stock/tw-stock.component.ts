@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, ViewChild } from '@angular/core';
-import { BehaviorSubject, catchError, combineLatest, map, of } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, map, of, scan, startWith, Subject, switchMap } from 'rxjs';
 import { MarketQuote, MarketQuoteService } from '../market-quote.service';
 import { isNonStock } from '../stock-type';
 import { FavoriteQuotesService } from '../favorite-quotes.service';
@@ -19,6 +19,7 @@ export class TwStockComponent {
   private pageSizeInitialized = false;
   visibleCount = 10;
   private readonly filters = new BehaviorSubject({ code: '', name: '', favoriteOnly: false });
+  private readonly shuffleRequests = new Subject<void>();
 
   @ViewChild('quoteList')
   set quoteList(element: ElementRef<HTMLUListElement> | undefined) {
@@ -30,7 +31,21 @@ export class TwStockComponent {
     this.visibleCount = this.pageSize;
   }
 
-  readonly state$ = combineLatest([this.quotes.getQuotes(), this.filters]).pipe(
+  private readonly orderedQuotes$ = this.quotes.getQuotes().pipe(
+    switchMap(quotes => this.shuffleRequests.pipe(
+      scan((ordered: MarketQuote[]) => {
+        const shuffled = [...ordered];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      }, quotes),
+      startWith(quotes)
+    ))
+  );
+
+  readonly state$ = combineLatest([this.orderedQuotes$, this.filters]).pipe(
     map(([quotes, filters]) => ({
       quotes: quotes.filter(quote => quote.code.toUpperCase().startsWith(filters.code)
         && quote.name.toLowerCase().includes(filters.name)
@@ -66,5 +81,10 @@ export class TwStockComponent {
 
   loadMore(): void {
     this.visibleCount += this.pageSize;
+  }
+
+  shuffle(): void {
+    this.visibleCount = this.pageSize;
+    this.shuffleRequests.next();
   }
 }

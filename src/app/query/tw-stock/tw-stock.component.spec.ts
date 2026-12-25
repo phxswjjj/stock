@@ -45,7 +45,7 @@ describe('TwStockComponent', () => {
 
   it('filters by code prefix and name substring together', () => {
     const host = fixture.nativeElement as HTMLElement;
-    const inputs = host.querySelectorAll<HTMLInputElement>('input');
+    const inputs = host.querySelectorAll<HTMLInputElement>('input[type="search"]');
     inputs[0].value = ' 233 ';
     inputs[0].dispatchEvent(new Event('input'));
     inputs[1].value = '積電';
@@ -94,5 +94,36 @@ describe('TwStockComponent', () => {
     expect(pageSize).toBeGreaterThanOrEqual(10);
     expect(host.querySelectorAll('.quote').length).toBe(250);
     expect(host.querySelector('.load-more')).toBeNull();
+  });
+
+  it('shuffles the full filtered list and restarts incremental loading', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const codes = () => Array.from(host.querySelectorAll('.quote .code'), element => element.textContent?.trim());
+    const pageSize = component.visibleCount;
+    const original = codes();
+    spyOn(Math, 'random').and.returnValue(0);
+
+    host.querySelector<HTMLButtonElement>('.load-more')!.click();
+    fixture.detectChanges();
+    expect(codes().length).toBe(pageSize * 2);
+
+    host.querySelector<HTMLButtonElement>('.shuffle')!.click();
+    fixture.detectChanges();
+    expect(codes().length).toBe(pageSize);
+    expect(codes()).not.toEqual(original);
+    const shuffled = codes();
+    host.querySelector<HTMLButtonElement>('.load-more')!.click();
+    fixture.detectChanges();
+    expect(codes().slice(0, pageSize)).toEqual(shuffled);
+    expect(codes().length).toBe(pageSize * 2);
+
+    const name = host.querySelectorAll<HTMLInputElement>('input[type="search"]')[1];
+    name.value = '台積電';
+    name.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(codes()).toEqual(['2331']);
+    host.querySelector<HTMLButtonElement>('.shuffle')!.click();
+    fixture.detectChanges();
+    expect(codes()).toEqual(['2331']);
   });
 });

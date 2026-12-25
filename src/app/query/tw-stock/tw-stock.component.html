@@ -12,6 +12,7 @@
       <input #nameInput type="search" placeholder="輸入名稱關鍵字"
         (input)="setFilters(codeInput.value, nameInput.value)">
     </label>
+    <button type="button" class="shuffle" (click)="shuffle()">試試手氣</button>
   </div>
   <ng-container *ngIf="state$ | async as state; else loading">
     <p *ngIf="state.error" role="alert">無法載入行情資料，請重新整理頁面。</p>
