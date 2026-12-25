@@ -11,7 +11,7 @@
       <span class="name">{{ portfolio.name }}</span>
       <span class="detail">{{ count(portfolio.id) }}</span>
     </button>
-    <form *ngIf="pendingFavoriteCode()" class="new-portfolio" (submit)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
+    <form *ngIf="pendingFavoriteCode()" #newPortfolioForm class="new-portfolio" (submit)="$event.preventDefault(); createPortfolioForDraggedFavorite()">
       <label>新分類名稱
         <input #portfolioNameInput type="text" [value]="draftPortfolioName()"
           (input)="draftPortfolioName.set($any($event.target).value)"
@@ -26,6 +26,7 @@
 <div class="content2">
   <ul class="favorite-list">
     <li *ngFor="let quote of visibleQuotes(); trackBy: trackByCode" class="favorite-row"
+      [class.pending]="pendingFavoriteCode() === quote.code"
       draggable="true" (dragstart)="startFavoriteDrag($event, quote.code)">
       <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
       <span class="name">{{ quote.name }}</span>

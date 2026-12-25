@@ -13,8 +13,12 @@ import { isNonStock } from '../../query/stock-type';
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent {
+  @ViewChild('newPortfolioForm') private newPortfolioForm?: ElementRef<HTMLFormElement>;
+  private nameInput?: ElementRef<HTMLInputElement>;
+
   @ViewChild('portfolioNameInput')
   set portfolioNameInput(input: ElementRef<HTMLInputElement> | undefined) {
+    this.nameInput = input;
     input?.nativeElement.focus();
   }
 
@@ -103,6 +107,7 @@ export class HomeComponent {
     }
     this.pendingFavoriteCode.set(code);
     this.draftPortfolioName.set('');
+    this.nameInput?.nativeElement.focus();
   }
 
   createPortfolioForDraggedFavorite(): void {
@@ -119,6 +124,13 @@ export class HomeComponent {
   cancelPortfolioCreation(): void {
     this.pendingFavoriteCode.set(null);
     this.draftPortfolioName.set('');
+  }
+
+  @HostListener('document:click', ['$event'])
+  cancelPortfolioCreationOnOutsideClick(event: MouseEvent): void {
+    if (!this.pendingFavoriteCode()) return;
+    if (event.target instanceof Node && this.newPortfolioForm?.nativeElement.contains(event.target)) return;
+    this.cancelPortfolioCreation();
   }
 
   leaveDropTarget(event: DragEvent): void {
