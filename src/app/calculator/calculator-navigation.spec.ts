@@ -22,6 +22,6 @@ describe('資料管理選單', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/' + page!.routerLink, DataManagementComponent);
     expect(TestBed.inject(Router).url).toBe('/calc/data-management');
-    expect(harness.routeNativeElement?.textContent).toContain('資料管理');
+    expect(harness.routeNativeElement?.textContent).toContain('管理此瀏覽器的 localStorage 資料');
   });
 });
