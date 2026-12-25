@@ -4,6 +4,12 @@ export interface Trade {
   amount: number;
   shares: number;
   note: string;
+  createdAt?: number;
 }
 
-export type TradeInput = Omit<Trade, 'id'>;
+export type TradeInput = Omit<Trade, 'id' | 'createdAt'>;
+
+export interface StockTrade {
+  code: string;
+  trade: Trade;
+}

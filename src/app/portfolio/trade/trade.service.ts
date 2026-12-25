@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Trade, TradeInput } from './trade';
+import { StockTrade, Trade, TradeInput } from './trade';
 
 const storageKey = 'tw-stock-trades';
 
@@ -9,15 +9,24 @@ export class TradeService {
     return this.read()[code] ?? [];
   }
 
+  listAll(): StockTrade[] {
+    return Object.entries(this.read())
+      .flatMap(([code, trades]) => trades.map(trade => ({ code, trade })))
+      .sort((a, b) => (b.trade.createdAt ?? 0) - (a.trade.createdAt ?? 0)
+        || b.trade.date.localeCompare(a.trade.date));
+  }
+
   add(code: string, input: TradeInput): void {
     const trades = this.read();
-    trades[code] = [{ ...input, id: crypto.randomUUID() }, ...(trades[code] ?? [])];
+    const latest = Object.values(trades).flat().reduce((max, trade) => Math.max(max, trade.createdAt ?? 0), 0);
+    const createdAt = Math.max(Date.now(), latest + 1);
+    trades[code] = [{ ...input, id: crypto.randomUUID(), createdAt }, ...(trades[code] ?? [])];
     this.save(trades);
   }
 
   update(code: string, id: string, input: TradeInput): void {
     const trades = this.read();
-    trades[code] = (trades[code] ?? []).map(trade => trade.id === id ? { ...input, id } : trade);
+    trades[code] = (trades[code] ?? []).map(trade => trade.id === id ? { ...trade, ...input } : trade);
     this.save(trades);
   }
 
@@ -42,7 +51,8 @@ export class TradeService {
         && typeof entry.id === 'string' && typeof entry.date === 'string'
         && typeof entry.amount === 'number' && Number.isFinite(entry.amount) && entry.amount >= 0
         && typeof entry.shares === 'number' && Number.isSafeInteger(entry.shares) && entry.shares > 0
-        && typeof entry.note === 'string')) {
+        && typeof entry.note === 'string'
+        && (entry.createdAt === undefined || (Number.isFinite(entry.createdAt) && entry.createdAt > 0)))) {
         throw new Error('交易明細格式錯誤');
       }
       result[code] = entries;

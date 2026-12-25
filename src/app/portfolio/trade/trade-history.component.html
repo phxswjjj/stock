@@ -1,0 +1,26 @@
+<main class="history-page">
+  <p *ngIf="error()" role="alert">{{ error() }}</p>
+  <p *ngIf="!error() && records().length === 0">尚無交易記錄。</p>
+  <div class="table-wrap" *ngIf="records().length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>交易日期</th><th>股票代碼</th><th class="price">成交價</th><th>股數</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let record of records()">
+          <td>{{ record.trade.date }}</td>
+          <td>
+            <a class="code" [class.non-stock]="isNonStock(record.code)"
+              [routerLink]="['/portfolio/trade', record.code]"
+              [queryParams]="{ name: names().get(record.code) }">{{ record.code }}</a>
+            <span class="stock-name">{{ names().get(record.code) ?? '名稱未取得' }}</span>
+          </td>
+          <td class="price">{{ record.trade.amount | number:'1.2-2' }}</td>
+          <td>{{ record.trade.shares | number }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>

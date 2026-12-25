@@ -1,0 +1,40 @@
+.history-page {
+  max-width: 800px;
+  margin: 1em auto;
+  padding: 0 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #888;
+}
+
+th, td {
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child {
+  width: 1%;
+}
+
+.price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-name {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.75rem;
+  white-space: normal;
+}

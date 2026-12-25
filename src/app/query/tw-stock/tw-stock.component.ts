@@ -8,7 +8,7 @@ import { FavoriteQuotesService } from '../favorite-quotes.service';
   standalone: false,
   selector: 'app-tw-stock',
   templateUrl: './tw-stock.component.html',
-  styleUrls: ['./tw-stock.component.css']
+  styleUrls: ['./tw-stock.component.css', '../stock-code.css']
 })
 export class TwStockComponent {
   readonly favorites = inject(FavoriteQuotesService);

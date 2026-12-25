@@ -24,6 +24,27 @@ describe('TradeService', () => {
     expect(restored.list('0050').map(trade => trade.note)).toEqual(['第一筆']);
   });
 
+  it('lists trades across stocks newest first and keeps edits in their original position', () => {
+    spyOn(Date, 'now').and.returnValue(1000);
+    service.add('2330', first);
+    service.add('0050', second);
+    service.add('2330', { ...first, date: '2020-01-01', note: '最新新增' });
+    const oldest = service.list('2330')[1];
+    service.update('2330', oldest.id, { ...first, note: '修改' });
+    expect(service.listAll().map(record => [record.code, record.trade.note])).toEqual([
+      ['2330', '最新新增'], ['0050', '第二筆'], ['2330', '修改']
+    ]);
+  });
+
+  it('includes older records without creation timestamps after newly added records', () => {
+    storage.set('tw-stock-trades', JSON.stringify({
+      '2330': [{ ...first, id: 'old1' }],
+      '0050': [{ ...second, id: 'old2' }]
+    }));
+    service.add('9999', { ...first, date: '2000-01-01', note: '新紀錄' });
+    expect(new TradeService().listAll().map(record => record.trade.note)).toEqual(['新紀錄', '第二筆', '第一筆']);
+  });
+
   it('edits in place and deletes only the selected trade', () => {
     service.add('2330', first);
     service.add('2330', second);

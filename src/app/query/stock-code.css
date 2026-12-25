@@ -1,0 +1,16 @@
+.code {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 47px;
+  height: 22px;
+  border-radius: 4px;
+  background: #e1363d;
+  color: white;
+  font: bold .6875rem Roboto, Arial, sans-serif;
+}
+
+.code.non-stock {
+  background: #3333ff;
+}
