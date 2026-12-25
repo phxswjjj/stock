@@ -5,6 +5,8 @@ import { PortfolioRoutingModule } from './portfolio-routing.module';
 import { HomeComponent } from './home/home.component';
 import { ItemComponent } from './home/item.component';
 import { SummaryComponent } from './summary/summary.component';
+import { TradeComponent } from './trade/trade.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 
 @NgModule({
@@ -12,9 +14,11 @@ import { SummaryComponent } from './summary/summary.component';
     HomeComponent,
     ItemComponent,
     SummaryComponent,
+    TradeComponent,
   ],
   imports: [
     CommonModule,
+    ReactiveFormsModule,
     PortfolioRoutingModule
   ]
 })

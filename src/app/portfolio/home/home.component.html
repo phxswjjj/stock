@@ -6,7 +6,7 @@
       [class.selected]="activePortfolioId() === portfolio.id"
       [draggable]="portfolio.id !== 'uncategorized'"
       (dragstart)="startPortfolioDrag($event, portfolio.id)"
-      (click)="selectedPortfolioId.set(portfolio.id)">
+      (click)="selectPortfolio(portfolio.id)">
       <span class="icon material-icons">format_list_bulleted</span>
       <span class="name">{{ portfolio.name }}</span>
       <span class="detail">{{ count(portfolio.id) }}</span>
@@ -28,6 +28,8 @@
     <li *ngFor="let quote of visibleQuotes(); trackBy: trackByCode" class="favorite-row"
       [class.pending]="pendingFavoriteCode() === quote.code"
       draggable="true" (dragstart)="startFavoriteDrag($event, quote.code)">
+      <a class="quote-link" [routerLink]="['/portfolio/trade', quote.code]"
+        [queryParams]="{ name: quote.name, category: activePortfolioId() }" draggable="false">
       <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
       <span class="name">{{ quote.name }}</span>
       <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-2') }}</span>
@@ -39,6 +41,7 @@
         [class.down]="quote.changePercent !== null && quote.changePercent < 0">
         {{ quote.changePercent === null ? '—' : (quote.changePercent | percent:'1.2-2') }}
       </span></span>
+      </a>
     </li>
   </ul>
   <p *ngIf="visibleQuotes().length === 0" class="empty">此分類沒有我的最愛。</p>

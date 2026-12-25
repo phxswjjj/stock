@@ -36,6 +36,23 @@ describe('DataManagementComponent', () => {
     }
   });
 
+  it('describes trade storage as 交易記錄', async () => {
+    const tradeKey = 'tw-stock-trades';
+    const previous = localStorage.getItem(tradeKey);
+    localStorage.setItem(tradeKey, '{}');
+    try {
+      await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
+      const fixture = TestBed.createComponent(DataManagementComponent);
+      fixture.detectChanges();
+      const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLTableRowElement>('tbody tr'));
+      const row = rows.find(item => item.cells[0].textContent?.trim() === tradeKey);
+      expect(row?.cells[1].textContent?.trim()).toBe('交易記錄');
+    } finally {
+      if (previous === null) localStorage.removeItem(tradeKey);
+      else localStorage.setItem(tradeKey, previous);
+    }
+  });
+
   it('downloads JSON and text without changing their contents', async () => {
     await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
     const component = TestBed.createComponent(DataManagementComponent).componentInstance;

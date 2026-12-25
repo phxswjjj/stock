@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { provideRouter, RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { MarketQuoteService } from '../../query/market-quote.service';
 import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
@@ -14,8 +15,9 @@ describe('HomeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ HomeComponent ],
-      imports: [CommonModule],
+      imports: [CommonModule, RouterLink],
       providers: [
+        provideRouter([]),
         {
           provide: MarketQuoteService,
           useValue: { getQuotes: () => of([
@@ -43,6 +45,13 @@ describe('HomeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('links each favorite to its own trade page', () => {
+    const links = fixture.nativeElement.querySelectorAll('.favorite-row a');
+    expect(links.length).toBe(2);
+    expect(links[0].getAttribute('href')).toContain('/portfolio/trade/00400A');
+    expect(links[1].getAttribute('href')).toContain('/portfolio/trade/00401A');
   });
 
   it('highlights only the item pending category creation until cancellation', () => {

@@ -5,6 +5,8 @@ import { MarketQuote, MarketQuoteService } from '../../query/market-quote.servic
 import { Portfolio } from '../portfolio';
 import { catchError, of } from 'rxjs';
 import { isNonStock } from '../../query/stock-type';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   standalone: false,
@@ -24,12 +26,14 @@ export class HomeComponent {
 
   readonly isNonStock = isNonStock;
   private readonly favorites = inject(FavoriteQuotesService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly portfolios = computed(() => this.favorites.listPortfolios());
   private readonly quotes = toSignal(
     inject(MarketQuoteService).getQuotes().pipe(catchError(() => of([]))),
     { initialValue: [] }
   );
-  readonly selectedPortfolioId = signal('uncategorized');
+  readonly selectedPortfolioId = signal(this.route.snapshot.queryParamMap.get('category') ?? 'uncategorized');
   readonly categoryOptions = computed(() => [
     new Portfolio('uncategorized', '未分類'),
     ...this.portfolios().map(portfolio => new Portfolio(portfolio.id, portfolio.name))
@@ -57,6 +61,22 @@ export class HomeComponent {
   readonly pendingFavoriteCode = signal<string | null>(null);
   readonly draftPortfolioName = signal('');
   readonly isDropTarget = signal(false);
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.selectedPortfolioId.set(params.get('category') ?? 'uncategorized');
+    });
+  }
+
+  selectPortfolio(id: string): void {
+    this.selectedPortfolioId.set(id);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: id },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
 
   count(portfolioId: string): number {
     return this.favorites.list().filter(favorite => portfolioId === 'uncategorized'
@@ -94,7 +114,7 @@ export class HomeComponent {
     const targetPortfolioId = target?.dataset['portfolioId'];
     if (sourcePortfolioId && targetPortfolioId && sourcePortfolioId !== targetPortfolioId) {
       this.favorites.mergePortfolios(sourcePortfolioId, targetPortfolioId);
-      this.selectedPortfolioId.set(targetPortfolioId);
+      this.selectPortfolio(targetPortfolioId);
       return;
     }
 
@@ -102,7 +122,7 @@ export class HomeComponent {
     if (!code || !this.favorites.has(code)) return;
     if (targetPortfolioId) {
       this.favorites.addToPortfolio(code, targetPortfolioId);
-      this.selectedPortfolioId.set(targetPortfolioId);
+      this.selectPortfolio(targetPortfolioId);
       return;
     }
     this.pendingFavoriteCode.set(code);
@@ -116,7 +136,7 @@ export class HomeComponent {
     if (!code || !name) return;
     const portfolio = this.favorites.getOrCreatePortfolio(name);
     this.favorites.addToPortfolio(code, portfolio.id);
-    this.selectedPortfolioId.set(portfolio.id);
+    this.selectPortfolio(portfolio.id);
     this.pendingFavoriteCode.set(null);
     this.draftPortfolioName.set('');
   }

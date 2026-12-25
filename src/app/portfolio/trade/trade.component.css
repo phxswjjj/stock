@@ -1,0 +1,66 @@
+.trade-page {
+  max-width: 800px;
+  margin: 1em auto;
+  padding: 0 12px;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 1.5em;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+input, button {
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #888;
+}
+
+tr.editing td {
+  background: #244467;
+  color: #fff;
+}
+
+tr.editing td:first-child {
+  box-shadow: inset 4px 0 #8ab4f8;
+}
+
+.error {
+  color: #d44;
+}

@@ -1,0 +1,51 @@
+<main class="trade-page">
+  <a class="back" routerLink="/portfolio" [queryParams]="{ category: category() }">返回投資組合</a>
+  <h1>{{ name() }} {{ name() !== code() ? code() : '' }} 交易明細</h1>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label>交易日期
+      <input type="date" formControlName="date" required>
+    </label>
+    <label>成交價
+      <input type="number" formControlName="amount" min="0" step="any" required (focus)="selectContents($event)">
+    </label>
+    <label>股數
+      <input type="number" formControlName="shares" min="1" step="1" required (focus)="selectContents($event)">
+    </label>
+    <label>備註
+      <input type="text" formControlName="note">
+    </label>
+    <div class="actions">
+      <button type="submit">{{ editing() ? '儲存修改' : '新增交易' }}</button>
+      <button *ngIf="editing()" type="button" (click)="cancel()">取消</button>
+    </div>
+    <p *ngIf="form.invalid && (form.touched || form.dirty)" class="error">
+      請填寫日期、非負數成交價及正整數股數。
+    </p>
+  </form>
+  <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
+
+  <p *ngIf="trades().length === 0 && !error()">尚無交易明細。</p>
+  <div class="table-wrap" *ngIf="trades().length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>交易日期</th><th>成交價</th><th>股數</th><th>備註</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let trade of trades()" [class.editing]="editing() === trade.id"
+          [attr.aria-current]="editing() === trade.id ? 'true' : null">
+          <td>{{ trade.date }}</td>
+          <td>{{ trade.amount | number:'1.0-20' }}</td>
+          <td>{{ trade.shares | number }}</td>
+          <td>{{ trade.note }}</td>
+          <td class="actions">
+            <button type="button" (click)="edit(trade)">編輯</button>
+            <button type="button" (click)="remove(trade)">刪除</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>

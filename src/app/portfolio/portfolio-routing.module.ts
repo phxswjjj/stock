@@ -1,5 +1,6 @@
 import { HomeComponent } from './home/home.component';
-import { NgModule, Component } from '@angular/core';
+import { TradeComponent } from './trade/trade.component';
+import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
 
 const homeRoute: Route = {
@@ -10,7 +11,10 @@ const homeRoute: Route = {
   }
 }
 
-const routes: Routes = [homeRoute];
+const routes: Routes = [
+  homeRoute,
+  { path: 'portfolio/trade/:code', component: TradeComponent }
+];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
