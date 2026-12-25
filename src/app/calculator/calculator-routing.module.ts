@@ -6,7 +6,7 @@ const dataManagementRoute: Route = {
   path: 'data-management', component: DataManagementComponent,
   data: {
     display: '資料管理',
-    sort: 2,
+    sort: 1,
   }
 };
 
@@ -15,7 +15,7 @@ const homeRoute: Route = {
   children: [dataManagementRoute],
   data: {
     display: '工具',
-    sort: 1,
+    sort: 2,
     isDir: true,
   }
 };

@@ -6,7 +6,8 @@ const queryTwStockRoute: Route = {
   path: 'tw',
   component: TwStockComponent,
   data: {
-    display: '台股'
+    display: '台股',
+    sort: 1
   }
 };
 
