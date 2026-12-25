@@ -106,7 +106,7 @@
   display: flex;
   align-items: center;
   min-height: 48px;
-  gap: 12px;
+  gap: 6px;
   border-top: 1px solid #e8eaed;
   cursor: grab;
   -webkit-user-select: none;
@@ -147,19 +147,23 @@
 
 .favorite-row .price,
 .favorite-row .change {
-  flex: 0 0 90px;
+  flex: 0 0 4rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+.favorite-row .price {
+  flex-basis: 4.5rem;
+}
+
 .favorite-row .change {
+  flex-basis: 3.75rem;
   display: flex;
   justify-content: flex-end;
 }
 
 .favorite-row .badge {
-  min-width: 40px;
-  padding: 3px 8px;
+  padding: 3px 4px;
   border-radius: 8px;
   text-align: right;
 }

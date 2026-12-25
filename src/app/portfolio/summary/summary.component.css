@@ -25,6 +25,7 @@
 
 .title {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   display: flex;
 }
@@ -66,6 +67,7 @@
 
 .name-wrapper {
   flex: 1;
+  min-width: 0;
   max-height: 100%;
   letter-spacing: .01785714em;
   font-family: "Google Sans", Roboto, Arial, sans-serif;
@@ -83,7 +85,7 @@
 }
 
 .price {
-  width: 116px;
+  flex: 0 0 7.5rem;
   display: flex;
   box-pack: end;
   -webkit-box-pack: end;
@@ -95,7 +97,7 @@
 }
 
 .price-diff {
-  width: 116px;
+  flex: 0 0 6.5rem;
   display: flex;
   box-pack: end;
   -webkit-box-pack: end;
@@ -107,7 +109,7 @@
 }
 
 .percent-diff {
-  width: 116px;
+  flex: 0 0 5.5rem;
   display: flex;
   box-pack: end;
   -webkit-box-pack: end;

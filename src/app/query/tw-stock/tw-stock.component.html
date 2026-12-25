@@ -25,14 +25,14 @@
           <span class="code" [class.non-stock]="isNonStock(quote.code)">{{ quote.code }}</span>
           <span class="name">{{ quote.name }}</span>
         </div>
-        <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-4') }}</span>
+        <span class="price">{{ quote.price === null ? '—' : '$' + (quote.price | number:'1.2-2') }}</span>
         <div class="change"><span class="badge" [class.up]="quote.change !== null && quote.change > 0"
           [class.down]="quote.change !== null && quote.change < 0">
-          {{ quote.change === null ? '—' : ((quote.change > 0 ? '+' : '') + (quote.change | number:'1.2-4')) }}
+          {{ quote.change === null ? '—' : ('$' + (quote.change | number:'1.2-2')) }}
         </span></div>
         <div class="change"><span class="badge" [class.up]="quote.changePercent !== null && quote.changePercent > 0"
           [class.down]="quote.changePercent !== null && quote.changePercent < 0">
-          {{ quote.changePercent === null ? '—' : ((quote.changePercent > 0 ? '+' : '') + (quote.changePercent | percent:'1.2-2')) }}
+          {{ quote.changePercent === null ? '—' : (quote.changePercent | percent:'1.2-2') }}
         </span></div>
       </li>
     </ul>

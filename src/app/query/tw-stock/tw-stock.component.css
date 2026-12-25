@@ -74,6 +74,7 @@ h2 {
   display: flex;
   align-items: center;
   min-height: 48px;
+  gap: 6px;
   border-top: 1px solid #e8eaed;
   color: white;
 }
@@ -101,7 +102,7 @@ h2 {
   align-items: center;
   flex: 1;
   min-width: 0;
-  gap: 9px;
+  gap: 6px;
 }
 
 .code {
@@ -122,32 +123,27 @@ h2 {
 }
 
 .name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: .875rem;
-  font-weight: 500;
 }
 
 .price,
 .change {
-  flex: 0 0 116px;
+  flex: 0 0 4.5rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.price {
-  width: 116px;
-}
-
 .change {
+  flex-basis: 3.75rem;
   display: flex;
   justify-content: flex-end;
 }
 
 .badge {
-  min-width: 40px;
-  padding: 3px 8px;
+  padding: 3px 4px;
   border-radius: 8px;
   text-align: right;
 }
