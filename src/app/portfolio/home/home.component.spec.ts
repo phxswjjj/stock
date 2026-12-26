@@ -47,6 +47,21 @@ describe('HomeComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('expands the category menu and closes it after selection', () => {
+    component.collapsedMenu.set(true);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const toggle = element.querySelector<HTMLButtonElement>('.portfolio-toggle')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    element.querySelector<HTMLButtonElement>('.portfolio')!.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('links each favorite to its own trade page', () => {
     const links = fixture.nativeElement.querySelectorAll('.favorite-row a');
     expect(links.length).toBe(2);

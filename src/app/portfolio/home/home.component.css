@@ -3,9 +3,9 @@
 }
 
 .list-portfolio {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
+  flex-direction: column;
   gap: 4px;
   width: 90%;
   min-height: 56px;
@@ -16,12 +16,56 @@
   border-radius: 8px;
 }
 
+.portfolio-items {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+}
+
+.portfolio-items.menu-hidden {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: calc(100% - 10px);
+  visibility: hidden;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.portfolio-items.menu-expanded {
+  flex-wrap: wrap;
+}
+
+.portfolio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
+  color: #202124;
+  cursor: pointer;
+}
+
+.portfolio-toggle span:last-child {
+  margin-left: auto;
+}
+
+.portfolio-toggle .material-icons {
+  color: #5f6368;
+  font-size: 20px;
+}
+
 .list-portfolio.drop-target {
   border-color: #444;
 }
 
 .portfolio {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   height: 40px;
   margin: 5px 4px 5px 0;

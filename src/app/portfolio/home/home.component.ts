@@ -1,4 +1,5 @@
-import { Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, HostListener, inject, OnDestroy, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
 import { MarketQuote, MarketQuoteService } from '../../query/market-quote.service';
@@ -14,7 +15,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent {
+export class HomeComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('portfolioItems') private portfolioItems?: ElementRef<HTMLElement>;
+  @ViewChildren('portfolioButton') private portfolioButtons!: QueryList<ElementRef<HTMLButtonElement>>;
+  private resizeObserver?: ResizeObserver;
+  private buttonsSubscription?: Subscription;
+  readonly collapsedMenu = signal(false);
+  readonly menuOpen = signal(false);
+  readonly activePortfolio = computed(() => this.visiblePortfolios().find(item => item.id === this.activePortfolioId()));
   @ViewChild('newPortfolioForm') private newPortfolioForm?: ElementRef<HTMLFormElement>;
   private nameInput?: ElementRef<HTMLInputElement>;
 
@@ -68,7 +76,37 @@ export class HomeComponent {
     });
   }
 
+  ngAfterViewInit(): void {
+    const items = this.portfolioItems?.nativeElement;
+    if (!items || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(items).columnGap) || 0;
+      const buttons = this.portfolioButtons.toArray().map(button => button.nativeElement);
+      const width = buttons.reduce((total, button) => {
+        const style = getComputedStyle(button);
+        return total + button.offsetWidth + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
+      }, 0) + Math.max(0, buttons.length - 1) * gap;
+      const collapsed = width > items.clientWidth + 1;
+      this.collapsedMenu.set(collapsed);
+      if (!collapsed) this.menuOpen.set(false);
+    };
+    this.resizeObserver = new ResizeObserver(measure);
+    const observeButtons = () => {
+      this.resizeObserver!.disconnect();
+      this.resizeObserver!.observe(items);
+      this.portfolioButtons.forEach(button => this.resizeObserver!.observe(button.nativeElement));
+    };
+    observeButtons();
+    this.buttonsSubscription = this.portfolioButtons.changes.subscribe(observeButtons);
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.buttonsSubscription?.unsubscribe();
+  }
+
   selectPortfolio(id: string): void {
+    this.menuOpen.set(false);
     this.selectedPortfolioId.set(id);
     void this.router.navigate([], {
       relativeTo: this.route,
