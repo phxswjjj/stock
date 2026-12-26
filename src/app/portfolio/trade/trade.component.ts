@@ -28,6 +28,7 @@ export class TradeComponent {
   readonly category = signal<string | null>(null);
   readonly trades = signal<Trade[]>([]);
   readonly editing = signal<string | null>(null);
+  readonly submitted = signal(false);
   readonly error = signal('');
   readonly form = this.fb.nonNullable.group({
     date: [today(), Validators.required],
@@ -52,6 +53,7 @@ export class TradeComponent {
 
   save(): void {
     if (this.form.invalid) {
+      this.submitted.set(true);
       this.form.markAllAsTouched();
       return;
     }
@@ -68,12 +70,14 @@ export class TradeComponent {
   }
 
   edit(trade: Trade): void {
+    this.submitted.set(false);
     this.editing.set(trade.id);
     this.form.setValue({ date: trade.date, amount: trade.amount, shares: trade.shares, note: trade.note });
     this.error.set('');
   }
 
   cancel(): void {
+    this.submitted.set(false);
     this.editing.set(null);
     this.form.reset({ date: today(), amount: 0, shares: 0, note: '' });
     this.error.set('');

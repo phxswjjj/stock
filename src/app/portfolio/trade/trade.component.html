@@ -19,10 +19,11 @@
       <button type="submit">{{ editing() ? '儲存修改' : '新增交易' }}</button>
       <button *ngIf="editing()" type="button" (click)="cancel()">取消</button>
     </div>
-    <p *ngIf="form.invalid && (form.touched || form.dirty)" class="error">
-      請填寫日期、非負數成交價及正整數股數。
-    </p>
   </form>
+  <p class="validation-message" [class.visible]="submitted() && form.invalid"
+    [attr.aria-hidden]="!(submitted() && form.invalid)">
+    請填寫日期、非負數成交價及正整數股數。
+  </p>
   <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
 
   <p *ngIf="trades().length === 0 && !error()">尚無交易明細。</p>

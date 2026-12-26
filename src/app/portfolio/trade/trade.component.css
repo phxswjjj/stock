@@ -13,7 +13,17 @@ form {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
-  margin-bottom: 1.5em;
+  margin-bottom: 0;
+}
+
+.validation-message {
+  visibility: hidden;
+  color: #d44;
+  margin: 8px 0 1.5em;
+}
+
+.validation-message.visible {
+  visibility: visible;
 }
 
 label {

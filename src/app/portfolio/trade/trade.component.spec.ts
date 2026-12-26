@@ -114,4 +114,18 @@ describe('TradeComponent', () => {
     expect(component.trades()).toEqual([]);
     expect(component.form.invalid).toBeTrue();
   });
+
+  it('shows the validation message only after an invalid submission', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.validation-message.visible')).toBeNull();
+    component.form.controls.shares.markAsTouched();
+    fixture.detectChanges();
+    expect(element.querySelector('.validation-message.visible')).toBeNull();
+    element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.validation-message.visible')?.textContent).toContain('正整數股數');
+    component.cancel();
+    fixture.detectChanges();
+    expect(element.querySelector('.validation-message.visible')).toBeNull();
+  });
 });
