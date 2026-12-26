@@ -4,6 +4,13 @@
   padding: 0 1rem;
 }
 
+.import-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -18,10 +25,11 @@ th, td {
 
 .actions {
   box-sizing: border-box;
-  width: 160px;
-  min-width: 160px;
-  max-width: 160px;
+  width: 48px;
+  min-width: 48px;
+  max-width: 48px;
   white-space: nowrap;
+  position: relative;
 }
 
 .size {
@@ -34,6 +42,30 @@ th, td {
   font-variant-numeric: tabular-nums;
 }
 
-button + button {
-  margin-left: .5rem;
+.actions-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.actions-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #28292a;
+}
+
+.actions-menu button {
+  margin: 0;
+  padding: 4px 12px;
+  cursor: pointer;
 }

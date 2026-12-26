@@ -1,5 +1,5 @@
 import { Component, HostListener, inject } from '@angular/core';
-import { StorageKeyDescriptionService } from './storage-key-description.service';
+import { isKnownStorageKey, StorageKeyDescriptionService } from './storage-key-description.service';
 import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
 import { validateStorageImport } from './storage-import';
 
@@ -27,6 +27,7 @@ export function formatStorageSize(bytes: number): string {
 })
 export class DataManagementComponent {
   readonly descriptions = inject(StorageKeyDescriptionService);
+  readonly isKnownKey = isKnownStorageKey;
   private readonly favorites = inject(FavoriteQuotesService);
   private readonly encoder = new TextEncoder();
   private importTarget: string | null = null;
@@ -34,9 +35,21 @@ export class DataManagementComponent {
   sizes = new Map<string, string>();
   error = '';
   status = '';
+  openActions: string | null = null;
 
   constructor() {
     this.refresh();
+  }
+
+  toggleActions(event: MouseEvent, key: string): void {
+    event.stopPropagation();
+    this.openActions = this.openActions === key ? null : key;
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeActions(): void {
+    this.openActions = null;
   }
 
   @HostListener('window:storage')
@@ -86,6 +99,7 @@ export class DataManagementComponent {
   }
 
   chooseImport(input: HTMLInputElement, key: string | null = null): void {
+    if (key !== null && !this.isKnownKey(key)) return;
     this.importTarget = key;
     input.value = '';
     input.click();
@@ -109,6 +123,10 @@ export class DataManagementComponent {
       return;
     }
     const key = target ?? match[1];
+    if (!this.isKnownKey(key)) {
+      this.error = '此 Key 不允許匯入。';
+      return;
+    }
     try {
       const text = await file.text();
       validateStorageImport(key, text, match[2].toLowerCase());

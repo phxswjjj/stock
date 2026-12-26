@@ -1,5 +1,6 @@
 import { isMarketQuote } from '../../query/market-quote.service';
 import { isTrade } from '../../portfolio/trade/trade';
+import { isKnownStorageKey } from './storage-key-description.service';
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -12,9 +13,8 @@ function isFavorite(value: unknown): boolean {
 }
 
 export function validateStorageImport(key: string, text: string, extension: string): void {
-  const known = ['tw-favorite-quotes', 'tw-favorite-portfolios', 'tw-market-quotes', 'tw-stock-trades'];
+  if (!isKnownStorageKey(key)) throw new Error('此 Key 不允許匯入。');
   if (extension !== 'json' && extension !== 'txt') throw new Error('僅支援 JSON 或 TXT 檔案。');
-  if (extension === 'txt' && !known.includes(key)) return;
 
   let value: unknown;
   try {

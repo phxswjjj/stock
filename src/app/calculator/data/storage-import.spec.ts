@@ -10,7 +10,7 @@ describe('storage import validation', () => {
     expect(() => validateStorageImport('tw-market-quotes', '{"quotes":[]}', 'json')).toThrow();
   });
 
-  it('accepts existing application formats and plain text for other keys', () => {
+  it('accepts existing application formats', () => {
     expect(() => validateStorageImport('tw-favorite-quotes', '["2330",{"code":"0050","portfolioIds":[]}]', 'json'))
       .not.toThrow();
     expect(() => validateStorageImport('tw-favorite-portfolios', '[{"id":"id1","name":"科技"}]', 'json'))
@@ -18,7 +18,10 @@ describe('storage import validation', () => {
     expect(() => validateStorageImport('tw-stock-trades',
       '{"2330":[{"id":"1","date":"2026-12-01","amount":0,"shares":1,"note":""}]}', 'json')).not.toThrow();
     expect(() => validateStorageImport('tw-market-quotes', '{"expiresAt":123,"quotes":[]}', 'json')).not.toThrow();
-    expect(() => validateStorageImport('custom', 'plain text', 'txt')).not.toThrow();
-    expect(() => validateStorageImport('custom', '{', 'json')).toThrow();
+  });
+
+  it('rejects unknown keys regardless of file format', () => {
+    expect(() => validateStorageImport('custom', 'plain text', 'txt')).toThrow();
+    expect(() => validateStorageImport('custom', '{}', 'json')).toThrow();
   });
 });

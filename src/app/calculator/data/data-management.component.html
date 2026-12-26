@@ -1,12 +1,14 @@
 <section class="data-management">
   <p>管理此瀏覽器的 localStorage 資料。</p>
   <input #importInput type="file" accept=".json,.txt" hidden (change)="onImportSelected($event)">
-  <button type="button" (click)="chooseImport(importInput)">匯入資料</button>
+  <div class="import-status">
+    <button type="button" (click)="chooseImport(importInput)">匯入資料</button>
+    @if (status) {
+      <span role="status">{{ status }}</span>
+    }
+  </div>
   @if (error) {
     <p role="alert">{{ error }}</p>
-  }
-  @if (status) {
-    <p role="status">{{ status }}</p>
   }
   @if (keys.length) {
     <table>
@@ -18,9 +20,17 @@
             <td>{{ descriptions.getDescription(key) }}</td>
             <td class="size">{{ sizes.get(key) }}</td>
             <td class="actions">
-              <button type="button" (click)="exportKey(key)">匯出</button>
-              <button type="button" (click)="chooseImport(importInput, key)">匯入</button>
-              <button type="button" (click)="deleteKey(key)">刪除</button>
+              <button type="button" class="actions-toggle" [attr.aria-label]="'操作 ' + key"
+                [attr.aria-expanded]="openActions === key" (click)="toggleActions($event, key)">⋮</button>
+              @if (openActions === key) {
+                <div class="actions-menu">
+                  <button type="button" (click)="closeActions(); exportKey(key)">匯出</button>
+                  @if (isKnownKey(key)) {
+                    <button type="button" (click)="closeActions(); chooseImport(importInput, key)">匯入</button>
+                  }
+                  <button type="button" (click)="closeActions(); deleteKey(key)">刪除</button>
+                </div>
+              }
             </td>
           </tr>
         }

@@ -89,19 +89,51 @@ describe('DataManagementComponent', () => {
   });
 
   it('imports valid files and preserves existing data on invalid or canceled imports', async () => {
+    const knownKey = 'tw-stock-trades';
+    const previous = localStorage.getItem(knownKey);
+    try {
+      localStorage.removeItem(knownKey);
+      await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
+      const component = TestBed.createComponent(DataManagementComponent).componentInstance;
+      await component.importFile(new File(['{}'], knownKey + '.json'));
+      expect(localStorage.getItem(knownKey)).toBe('{}');
+      spyOn(window, 'confirm').and.returnValues(false, true);
+      await component.importFile(new File(['{'], knownKey + '.json'));
+      expect(component.error).toContain('JSON');
+      expect(localStorage.getItem(knownKey)).toBe('{}');
+      await component.importFile(new File(['{"2330":[]}'], knownKey + '.json'));
+      expect(localStorage.getItem(knownKey)).toBe('{}');
+      await component.importFile(new File(['{"0050":[]}'], 'backup.json'), knownKey);
+      expect(localStorage.getItem(knownKey)).toBe('{"0050":[]}');
+      expect(component.status).toContain(knownKey);
+      await component.importFile(new File(['{}'], key + '.json'));
+      expect(component.error).toContain('不允許');
+      expect(localStorage.getItem(key)).toBeNull();
+      await component.importFile(new File(['{}'], 'backup.json'), key);
+      expect(localStorage.getItem(key)).toBeNull();
+    } finally {
+      if (previous === null) localStorage.removeItem(knownKey);
+      else localStorage.setItem(knownKey, previous);
+    }
+  });
+
+  it('opens one compact actions menu and closes it on outside clicks', async () => {
+    localStorage.setItem(key, 'value');
     await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
-    const component = TestBed.createComponent(DataManagementComponent).componentInstance;
-    await component.importFile(new File(['{"value":1}'], key + '.json'));
-    expect(localStorage.getItem(key)).toBe('{"value":1}');
-    spyOn(window, 'confirm').and.returnValues(false, true);
-    await component.importFile(new File(['{'], key + '.json'));
-    expect(component.error).toContain('JSON');
-    expect(localStorage.getItem(key)).toBe('{"value":1}');
-    await component.importFile(new File(['{"value":2}'], key + '.json'));
-    expect(localStorage.getItem(key)).toBe('{"value":1}');
-    await component.importFile(new File(['{"value":3}'], 'backup.json'), key);
-    expect(localStorage.getItem(key)).toBe('{"value":3}');
-    expect(component.status).toContain(key);
+    const fixture = TestBed.createComponent(DataManagementComponent);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const row = Array.from(element.querySelectorAll<HTMLTableRowElement>('tbody tr'))
+      .find(item => item.cells[0].textContent?.trim() === key)!;
+    row.querySelector<HTMLButtonElement>('.actions-toggle')!.click();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(Array.from(row.querySelectorAll('.actions-menu button')).map(button => button.textContent?.trim()))
+      .toEqual(['匯出', '刪除']);
+    document.body.click();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(row.querySelector('.actions-menu')).toBeNull();
   });
 
   it('lists keys without showing values and deletes after confirmation', async () => {
