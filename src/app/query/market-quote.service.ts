@@ -33,7 +33,7 @@ interface QuoteCache {
 const cacheKey = 'tw-market-quotes';
 const cacheDuration = 10 * 60 * 1000;
 
-function isQuote(value: unknown): value is MarketQuote {
+export function isMarketQuote(value: unknown): value is MarketQuote {
   if (!value || typeof value !== 'object') return false;
   const quote = value as Record<string, unknown>;
   const nullableNumber = (n: unknown) => n === null || (typeof n === 'number' && Number.isFinite(n));
@@ -91,7 +91,7 @@ export class MarketQuoteService {
       const cache = JSON.parse(raw) as Partial<QuoteCache> | null;
       if (!cache || typeof cache.expiresAt !== 'number' || !Number.isFinite(cache.expiresAt)
         || Date.now() >= cache.expiresAt || !Array.isArray(cache.quotes)
-        || !cache.quotes.every(isQuote)) return null;
+        || !cache.quotes.every(isMarketQuote)) return null;
       return cache.quotes;
     } catch {
       return null;

@@ -1,5 +1,7 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { StorageKeyDescriptionService } from './storage-key-description.service';
+import { FavoriteQuotesService } from '../../query/favorite-quotes.service';
+import { validateStorageImport } from './storage-import';
 
 const sizeFormatter = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 1,
@@ -25,10 +27,13 @@ export function formatStorageSize(bytes: number): string {
 })
 export class DataManagementComponent {
   readonly descriptions = inject(StorageKeyDescriptionService);
+  private readonly favorites = inject(FavoriteQuotesService);
   private readonly encoder = new TextEncoder();
+  private importTarget: string | null = null;
   keys: string[] = [];
   sizes = new Map<string, string>();
   error = '';
+  status = '';
 
   constructor() {
     this.refresh();
@@ -80,10 +85,48 @@ export class DataManagementComponent {
     }
   }
 
+  chooseImport(input: HTMLInputElement, key: string | null = null): void {
+    this.importTarget = key;
+    input.value = '';
+    input.click();
+  }
+
+  async onImportSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const target = this.importTarget;
+    input.value = '';
+    this.importTarget = null;
+    if (file) await this.importFile(file, target);
+  }
+
+  async importFile(file: File, target: string | null = null): Promise<void> {
+    this.error = '';
+    this.status = '';
+    const match = /^(.*)\.(json|txt)$/i.exec(file.name);
+    if (!match || (!target && !match[1])) {
+      this.error = '請選擇檔名包含 Key 的 JSON 或 TXT 檔案。';
+      return;
+    }
+    const key = target ?? match[1];
+    try {
+      const text = await file.text();
+      validateStorageImport(key, text, match[2].toLowerCase());
+      if (localStorage.getItem(key) !== null && !window.confirm(`確定覆寫「${key}」的資料嗎？`)) return;
+      localStorage.setItem(key, text);
+      if (key === 'tw-favorite-quotes' || key === 'tw-favorite-portfolios') this.favorites.reloadFromStorage();
+      this.refresh();
+      if (!this.error) this.status = `已匯入「${key}」。`;
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : '無法匯入資料。';
+    }
+  }
+
   deleteKey(key: string): void {
     if (!window.confirm('確定要刪除「' + key + '」的資料嗎？')) return;
     try {
       localStorage.removeItem(key);
+      if (key === 'tw-favorite-quotes' || key === 'tw-favorite-portfolios') this.favorites.reloadFromStorage();
       this.refresh();
     } catch {
       this.error = '無法刪除資料。';

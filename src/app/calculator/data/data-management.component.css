@@ -18,9 +18,9 @@ th, td {
 
 .actions {
   box-sizing: border-box;
-  width: 112px;
-  min-width: 112px;
-  max-width: 112px;
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
   white-space: nowrap;
 }
 

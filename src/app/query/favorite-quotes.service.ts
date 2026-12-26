@@ -26,6 +26,11 @@ export class FavoriteQuotesService {
     return this.portfolios();
   }
 
+  reloadFromStorage(): void {
+    this.favorites.set(this.read());
+    this.portfolios.set(this.readPortfolios());
+  }
+
   getOrCreatePortfolio(name: string): FavoritePortfolio {
     const normalizedName = name.trim();
     if (normalizedName.toLocaleLowerCase() === '未分類') {

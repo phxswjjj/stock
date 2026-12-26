@@ -1,7 +1,12 @@
 <section class="data-management">
   <p>管理此瀏覽器的 localStorage 資料。</p>
+  <input #importInput type="file" accept=".json,.txt" hidden (change)="onImportSelected($event)">
+  <button type="button" (click)="chooseImport(importInput)">匯入資料</button>
   @if (error) {
     <p role="alert">{{ error }}</p>
+  }
+  @if (status) {
+    <p role="status">{{ status }}</p>
   }
   @if (keys.length) {
     <table>
@@ -14,6 +19,7 @@
             <td class="size">{{ sizes.get(key) }}</td>
             <td class="actions">
               <button type="button" (click)="exportKey(key)">匯出</button>
+              <button type="button" (click)="chooseImport(importInput, key)">匯入</button>
               <button type="button" (click)="deleteKey(key)">刪除</button>
             </td>
           </tr>

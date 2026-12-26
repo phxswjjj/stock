@@ -88,6 +88,22 @@ describe('DataManagementComponent', () => {
     expect(await blobs[1].text()).toBe('plain text');
   });
 
+  it('imports valid files and preserves existing data on invalid or canceled imports', async () => {
+    await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();
+    const component = TestBed.createComponent(DataManagementComponent).componentInstance;
+    await component.importFile(new File(['{"value":1}'], key + '.json'));
+    expect(localStorage.getItem(key)).toBe('{"value":1}');
+    spyOn(window, 'confirm').and.returnValues(false, true);
+    await component.importFile(new File(['{'], key + '.json'));
+    expect(component.error).toContain('JSON');
+    expect(localStorage.getItem(key)).toBe('{"value":1}');
+    await component.importFile(new File(['{"value":2}'], key + '.json'));
+    expect(localStorage.getItem(key)).toBe('{"value":1}');
+    await component.importFile(new File(['{"value":3}'], 'backup.json'), key);
+    expect(localStorage.getItem(key)).toBe('{"value":3}');
+    expect(component.status).toContain(key);
+  });
+
   it('lists keys without showing values and deletes after confirmation', async () => {
     localStorage.setItem(key, 'private-value');
     await TestBed.configureTestingModule({ declarations: [DataManagementComponent] }).compileComponents();

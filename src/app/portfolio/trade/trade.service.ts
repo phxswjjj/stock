@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StockTrade, Trade, TradeInput } from './trade';
+import { isTrade, StockTrade, Trade, TradeInput } from './trade';
 
 const storageKey = 'tw-stock-trades';
 
@@ -46,13 +46,7 @@ export class TradeService {
     }
     for (const [code, entries] of Object.entries(value)) {
       if (!Array.isArray(entries)) throw new Error('交易明細格式錯誤');
-      if (!entries.every((entry): entry is Trade =>
-        typeof entry === 'object' && entry !== null
-        && typeof entry.id === 'string' && typeof entry.date === 'string'
-        && typeof entry.amount === 'number' && Number.isFinite(entry.amount) && entry.amount >= 0
-        && typeof entry.shares === 'number' && Number.isSafeInteger(entry.shares) && entry.shares > 0
-        && typeof entry.note === 'string'
-        && (entry.createdAt === undefined || (Number.isFinite(entry.createdAt) && entry.createdAt > 0)))) {
+      if (!entries.every(isTrade)) {
         throw new Error('交易明細格式錯誤');
       }
       result[code] = entries;
